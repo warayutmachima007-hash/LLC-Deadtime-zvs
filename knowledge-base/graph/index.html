@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLC Knowledge Graph</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical engineering reference; exact, compact, expert
+   IDEA: a wiring map of the LLC converter — every concept a node, every cause an arrow
+   PICTURE: large force-directed graph clustered by category, with a detail rail and guided paths
+   COLOUR and TYPE: steel panel ground shared with the Vcr Lab; six category hues, alarm red reserved for Vcr; Inter Tight + Inter
+   LAYOUT: title + paths strip, graph dominant left, detail rail right; stacks graph then detail on phones */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#1f2428);--ink:light-dark(#0d1013,#e8ecef);--mute:light-dark(#59626a,#98a2aa);--line:light-dark(#b9c1c8,#3a4248);--edge:light-dark(#a9b2ba,#4a535a);--red:#e8251a;
+--c-comp:light-dark(#46525e,#aab6c2);--c-qty:#e8251a;--c-ana:light-dark(#2563b8,#6ea4ec);--c-phe:light-dark(#b86e0a,#e9a23b);--c-ctl:light-dark(#23845a,#4cc48a);--c-des:light-dark(#7446ad,#b18ae6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,2.6vw,36px) max(4vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+h1{font:700 clamp(32px,4vw,46px)/1.05 "Inter Tight",Inter,sans-serif;margin:0;text-wrap:balance}
+.lede{margin:10px 0 0;color:var(--mute);max-width:72ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+button,input{font:500 15px Inter,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+button{padding:8px 14px;cursor:pointer}button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+input{padding:8px 12px;width:220px;font-size:16px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.lbl{font-size:14px;color:var(--mute);margin-right:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px;font-size:14px}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.chip.off{opacity:.4}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding-top:0}
+.panel{background:var(--panel);border-radius:10px}
+.fig{position:relative;height:min(78vh,820px);min-height:460px;overflow:hidden;border-radius:10px;background:var(--panel)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.hint{position:absolute;left:14px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none}
+.side{padding:20px;display:flex;flex-direction:column;gap:12px;max-height:min(78vh,820px);overflow:auto}
+.cat{font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.cat i{width:10px;height:10px;border-radius:50%}
+.side h2{font:700 26px/1.1 "Inter Tight",sans-serif;margin:0}
+.side p{margin:0}
+.fx{font:500 15px/1.5 Inter,sans-serif;background:light-dark(#eef1f3,#171b1e);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere}
+.rel h3{font:600 14px Inter,sans-serif;color:var(--mute);margin:6px 0 4px}
+.rel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rel li button{width:100%;text-align:left;min-height:38px;border:0;background:none;padding:6px 8px;border-radius:6px;display:flex;gap:8px;align-items:center;font-size:15px}
+.rel li button:hover{background:light-dark(#eef1f3,#2a3035)}
+.rel em{font-style:normal;color:var(--mute);font-size:13px;white-space:nowrap}
+.rel i{width:9px;height:9px;border-radius:50%;flex:none}
+.pathbox{border-top:1px solid var(--line);padding-top:12px}
+.pathbox .nav{display:flex;gap:8px;align-items:center;margin-top:8px}
+.lab a{color:var(--red);font-weight:600}
+.legend{font-size:13px;color:var(--mute);margin-top:10px}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}.side{max-height:none}.fig{height:68vh}}
+@media(max-width:600px){input{width:100%}.fig{min-height:420px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="band" style="padding-bottom:10px"><div class="wrap">
+<h1>LLC converter knowledge graph</h1>
+<p class="lede">How everything in an LLC resonant converter connects. Each node is a concept and each arrow says what drives what. Click a node to read it, or follow a guided path.</p>
+<p class="lede" style="margin-top:6px">Part of the <a href="../" style="color:var(--red);font-weight:600">LLC Knowledge Base ↗</a> · <a href="../lab/" style="color:var(--ink);font-weight:600">LLC Vcr Lab ↗</a></p>
+<div class="bar"><span class="lbl">Guided paths</span><span id="paths" style="display:contents"></span><input id="q" type="search" placeholder="Search a concept" aria-label="Search concepts"></div>
+<div class="chips" id="chips"></div>
+</div></header>
+<main class="band main wrap" style="padding-top:8px">
+<div class="fig" id="fig"><svg id="g" role="img" aria-label="Force-directed graph of LLC converter concepts"></svg><div class="hint">Drag nodes · scroll or pinch to zoom · click for detail</div></div>
+<aside class="panel side" id="side" aria-live="polite"></aside>
+</main>
+<p class="wrap band legend" style="padding-top:0">Content is written for 400 V-class data-center PSU stages. Formulas use the half-bridge unless marked. Linked lab experiments open the LLC Vcr Lab.</p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+{
+const LAB='../lab/';
+const CATS={comp:'Components',qty:'Quantities',ana:'Analysis',phe:'Phenomena',ctl:'Control & protection',des:'Design choices'};
+const N=[
+['hb','Half-bridge','comp','Two FETs drive the tank between 0 and V_in. C_r blocks the DC, so it sits at V_in/2.','M = 2nV_o / V_in','Used in most ≤1.5 kW stages: fewer devices, but the full primary current flows through two FETs.'],
+['fb','Full-bridge','comp','Four FETs drive ±V_in across the tank. C_r has no DC bias, and the V_Cr swing per watt is half that of a half-bridge.','M = nV_o / V_in','Standard for high power (3 kW+ ORV3 shelves): it halves device current for the same power.',8],
+['fet','Primary FETs','comp','Their output capacitance C_oss must be swept by i_Lm inside the dead time for ZVS. Their body diode conducts during dead time.','E_oss, Q_oss, Q_rr','SiC/GaN reduce Q_rr risk under hard commutation; Si superjunction has a large, non-linear C_oss.'],
+['lr','L_r (resonant inductor)','comp','Series inductor that resonates with C_r. Often realised fully or partly as transformer leakage.','v_Lr = L_r·di_Lr/dt','Its tolerance and temperature drift move f_r directly.'],
+['cr','C_r (resonant capacitor)','comp','Carries the full resonant current and blocks DC. Its voltage is one of the two state variables of the tank.','V_pk = DC + ΔV/2','Use C0G/NP0 or PP film for low loss and stable capacitance; check the AC rms rating.',1],
+['lm','L_m (magnetizing inductance)','comp','Transformer magnetizing inductance. It supplies the current that makes ZVS possible and sets the second resonance f_m.','I_Lm,pk = nV_o / (4L_m f_s)','Set by the core gap. Lower L_m gives stronger ZVS but more circulating loss.'],
+['xfmr','Transformer (n)','comp','Provides isolation and reflects V_o as a ±nV_o clamp across L_m while an SR conducts.','n = N_p / N_s','Leakage can replace a discrete L_r (integrated magnetics).'],
+['sr','SR rectifier','comp','Synchronous rectifier FETs, centre-tapped or full-bridge. Secondary current = n(i_Lr − i_Lm).','i_sec = n·|i_Lr − i_Lm|','Gate timing is critical. Turning on late costs efficiency; turning off late lets current reverse.',4],
+['co','Output cap and load','comp','C_o holds V_o. An empty C_o at start-up clamps the transformer near 0 V, which effectively shorts the tank.','R_ac = 8n²R_L / π²','The load reflects to the primary as R_ac in FHA.',4],
+['fr','f_r (series resonance)','qty','Resonance of L_r with C_r. At f_s = f_r the gain is about 1, independent of load. This is the most efficient operating point.','f_r = 1 / (2π√(L_rC_r))','Design the nominal input to sit at or near f_r.'],
+['fm','f_m (second resonance)','qty','Resonance of L_r + L_m with C_r. It is the no-load resonance and the lower edge of the useful frequency range.','f_m = 1 / (2π√((L_r+L_m)C_r))','Below the peak-gain frequency (between f_m and f_r) the tank turns capacitive.'],
+['z0','Z₀ (characteristic impedance)','qty','Scales voltage to current in the tank. With Z₀·i_Lr on the y axis, every L_r–C_r arc in the state plane is a circle.','Z₀ = √(L_r / C_r)','In the lab default case Z₀ = 52 Ω.'],
+['ln','L_n (inductance ratio)','qty','The ratio of magnetizing to resonant inductance. It shapes how steep the gain curve is.','L_n = L_m / L_r','Typical range 3–10.'],
+['rac','R_ac (reflected load)','qty','FHA equivalent of the rectifier plus load, seen at the primary.','R_ac = 8n²R_L / π²','Full-bridge rectifier: same form with the right n.'],
+['q','Q (quality factor)','qty','How heavily the load damps the tank. Higher Q means a lower peak gain.','Q = Z₀ / R_ac','Design at maximum load, the worst case for peak gain.'],
+['m','Gain M','qty','The voltage conversion ratio the tank must provide.','HB: M = 2nV_o / V_in · FB: M = nV_o / V_in','M = 1 at f_r. M > 1 needs f_s < f_r (min V_in, hold-up); M < 1 needs f_s > f_r.'],
+['vcr','v_Cr','qty','Resonant-capacitor voltage. With i_Lr it fully describes the tank state. It tells you the power, sets C_r stress, works as a control variable, warns of faults and explains start-up.','ΔV_edge = Q_in / C_r ⇒ P_in = V_in·C_r·f_s·ΔV','Exact peak comes from the state plane; quick estimates from charge balance or FHA.',1,'Lab experiments 1–3'],
+['ilr','i_Lr','qty','Resonant current. It is the sum of magnetizing current and reflected load current, which are roughly in quadrature.','I_Lr,pk ≈ √(I_oe² + I_Lm²)','Its sign at each switching edge decides ZVS or hard switching.'],
+['ilm','i_Lm','qty','Magnetizing current: a triangle while L_m is clamped to ±nV_o. It circulates without delivering power.','I_Lm,pk = nV_o / (4L_m f_s)','It is what discharges C_oss for ZVS.'],
+['fha','FHA','ana','First-harmonic approximation: square-wave voltages are replaced by their fundamentals and the rectifier by R_ac. This gives a closed-form gain.','M = 1/√[(1 + 1/L_n − 1/(L_n f_n²))² + Q²(f_n − 1/f_n)²]','Accurate near f_r. Errors grow far below f_r and at light load.'],
+['gain','Gain curves','ana','Families of M against f_n = f_s/f_r for different Q at fixed L_n. All pass through M = 1 at f_r. The peak marks the inductive/capacitive boundary.','f_n = f_s / f_r','Read off the required frequency range for your V_in range and load range.'],
+['cb','Charge balance','ana','All the current drawn from V_in passes through C_r, so the V_Cr swing between switching edges equals input charge per cycle ÷ C_r.','HB: ΔV = I_in / (f_s C_r) · FB: ÷2','Exact in steady state, apart from dead-time current. The basis of charge control.',0,'Lab experiment 2'],
+['sp','State plane','ana','Plot v_Cr against Z₀·i_Lr. While an SR conducts the point circles (v_ab − ±nV_o, 0). Switching events move the centre; the point stays put.','r² = (v_Cr − V_c)² + (Z₀ i_Lr)², V_pk = V_c + r','The only hand method that handles transients: start-up, load steps, faults.',0,'Lab experiments 4, 5, 7'],
+['modes','Operating regions','ana','Above f_r: SR current continuous, magnetizing current small. At f_r: ideal. Between f_m and f_r (inductive): SR current discontinuous with ZCS, more circulating current. Past the peak gain: capacitive.','f_m < f_s < f_r : ZCS on SR','The region decides the SR timing strategy and the loss balance.'],
+['sim','Time-domain simulation','ana','Integrate the tank equations through every switching and rectifier transition. It catches what FHA misses: DCM, start-up, dead-time behaviour.','v, i stepped at ≈ T_r / 1500','The LLC Vcr Lab is one. SIMetrix/PLECS/LTspice with real C_oss come next.',0,'Open the lab'],
+['zvs','ZVS (primary)','phe','The switch turns on after its C_oss has been discharged by tank current during the dead time, so the turn-on loss is near zero.','HB: I_Lm,pk · t_d ≥ 2C_oss,eq · V_in','Lost at very light load with a large L_m, in capacitive mode, or with too short or too long a dead time.'],
+['zcs','ZCS of SR','phe','Below f_r the secondary current returns to zero before the bridge switches, so the SR turns off with no current.','f_s < f_r','Above f_r the SR must commutate current off. That is harder on SR timing and Q_rr.'],
+['cap','Capacitive mode','phe','i_Lr reverses before the switch turns off. The incoming FET turns on into the conducting body diode of the other FET: hard commutation, reverse recovery, shoot-through risk.','f_s below the peak-gain frequency, often overload or low V_in','Prevent it with a minimum frequency clamp, OCP and capacitive-mode detection.',0,'Lab experiment 6'],
+['circ','Circulating current','phe','Magnetizing current that flows without delivering power. It adds conduction loss in the FETs, transformer and C_r.','∝ 1/L_m','The price of ZVS. It drives the L_n trade-off.'],
+['inrush','Start-up inrush','phe','An empty C_o shorts the transformer, so at f_r each half-cycle pushes the state-plane radius out by about V_in. A cold C_r adds an off-centre start.','growth per half-cycle ≈ (1 − M)·V_in','Can reach 10× steady-state current in a few cycles. A classic SR and primary-FET killer.',0,'Lab experiments 4–5'],
+['holdup','Hold-up and V_in range','phe','At minimum V_in (hold-up after AC loss) the tank must give M > 1 at full load. This sets the required peak gain.','M_max = 2nV_o / V_in,min','PFC bulk hold-up (for example 400→300 V) often dominates the L_n and Q choice.'],
+['lightload','Light-load regulation','phe','Above f_r the gain curve flattens. Regulating at light load pushes f_s very high and switching loss rises.','M → 1/(1 + 1/L_n) as f_n → ∞','Handled with burst mode, or a high L_n is avoided.'],
+['srfault','SR reverse current','phe','If an SR stays on after its current reaches zero, current reverses: energy flows back and the SR can see avalanche or shoot-through.','i_sec < 0 while gated','Most likely at start-up, during transients and at light load, when SR timing assumptions fail.',4],
+['rr','Body-diode reverse recovery','phe','A body diode conducting when its complementary FET turns on must recover. Large Q_rr gives current spikes and dv/dt stress.','E ≈ Q_rr · V_in','The main damage mechanism of capacitive mode.'],
+['dfc','Direct frequency control','ctl','A VCO sets f_s from the error amplifier. The small-signal plant changes strongly with load and line, so compensation is a compromise.','f_s = f(V_comp)','The simplest approach, and the traditional one.'],
+['hhc','Charge (V_Cr) control','ctl','Switch when v_Cr crosses DC ± ΔV/2. Energy per cycle is commanded directly. The plant is near first order, with inherent input feedforward and cycle-by-cycle power limiting.','P_in ≈ V_in · C_r · f_s · ΔV_cmd','For example TI hybrid hysteretic control (UCC256xx) and onsemi charge control.',1,'Lab experiment 7'],
+['ss','Soft-start','ctl','Start at 2–3× f_r and sweep down. Short arcs per half-cycle keep the state-plane orbit small while C_o charges.','f_start ≈ 2–3·f_r','In the model it cuts peak current from about 35 A to about 7 A.',0,'Lab experiment 5'],
+['pre','C_r pre-charge','ctl','Bias C_r to V_in/2 before switching (half-bridge). The first orbit starts centred, so the first pulse halves and the off-centre hard-switched cycles disappear.','v_Cr(0) = V_in/2','Often a low-side pre-pulse or a resistor divider.'],
+['burst','Burst mode','ctl','At light load, switch in packets and idle between them. This holds efficiency and regulation where the gain curve is flat.','P_avg = duty · P_burst','Watch the audible noise and the first pulse of each burst (another start-up).'],
+['ocp','OCP via V_Cr','ctl','V_Cr amplitude integrates i_Lr, so it makes a smooth, noise-immune overcurrent signal. Older designs clamp the C_r node to the rails with diodes.','ΔV_Cr ∝ P_in','Also used to detect the approach to capacitive mode.'],
+['srctl','SR gate control','ctl','V_ds sensing, minimum on-time and turn-off thresholds, or a predictive timing scheme. Often disabled during start-up until the tank settles.','turn-off at i_sec → 0','Parasitic inductance distorts V_ds sensing, especially in high-current 12 V/50 V SR stages.'],
+['dln','Choose L_n','des','A lower L_n gives more peak gain and stronger ZVS, but more circulating loss. A higher L_n gives a flatter gain and needs a wider frequency range.','typ. 3–10','Iterate together with Q against the hold-up requirement.'],
+['dq','Choose Q','des','Pick the maximum Q (heaviest load) that still reaches M_max at minimum V_in, with margin.','Q_max from the gain-curve peak','Together with f_r, this fixes L_r and C_r: Z₀ = Q·R_ac.'],
+['dn','Choose n','des','Set n so that nominal V_in gives M = 1 at f_r. The converter then runs where it is most efficient.','HB: n = V_in,nom / (2V_o)','For example 390 V → 12.2 V: n ≈ 16.'],
+['dcr','Size C_r','des','Choose C_r for its voltage and AC rating at worst-case peak, including start-up and overload transients.','V_pk = V_in/2 + I_Lr,pk / (2π f_s C_r)','Film or C0G; derate AC rms voltage with frequency.',1],
+['ddt','Dead time','des','Long enough for i_Lm to sweep 2C_oss, short enough that i_Lm doesn\'t decay or reverse before turn-on.','t_d ≥ 2C_oss,eq·V_in / I_Lm,pk','Adaptive dead time tracks C_oss non-linearity and load.']
+].map(a=>({id:a[0],label:a[1],cat:a[2],text:a[3],eq:a[4],note:a[5],hero:a[6]===1,lab:a[7]||(a[6]===4?null:null)}));
+const E=[
+['lr','fr','sets'],['cr','fr','sets'],['lr','z0','sets'],['cr','z0','sets'],['lm','ln','sets'],['lr','ln','sets'],['lm','fm','sets'],['cr','fm','sets'],
+['xfmr','lm','magnetizing'],['xfmr','lr','leakage can form'],['co','rac','reflects as'],['xfmr','rac','n² scales'],['z0','q','numerator'],['rac','q','denominator'],
+['q','gain','shapes'],['ln','gain','shapes'],['fr','gain','normalizes f_n'],['fha','gain','derives'],['gain','m','must deliver'],['hb','m','defines'],['fb','m','defines'],
+['m','holdup','M_max at V_in,min'],['holdup','dq','limits'],['holdup','dln','limits'],['dln','ln','picks'],['dq','q','picks'],['dn','xfmr','sets n'],['dn','m','M = 1 at nominal'],
+['hb','vcr','DC bias V_in/2'],['fb','vcr','no DC bias'],['cr','vcr','voltage of'],['lr','ilr','carries'],['vcr','sp','state variable'],['ilr','sp','state variable'],['z0','sp','scales y axis'],
+['cb','vcr','swing = Q_in/C_r'],['fha','vcr','peak estimate'],['vcr','dcr','peak & rms'],['dcr','cr','rates'],
+['lm','ilm','carries'],['xfmr','ilm','±nV_o drives'],['ilm','ilr','adds to'],['ilm','zvs','enables'],['fet','zvs','C_oss to sweep'],['ddt','zvs','must fit'],['ilm','circ','causes'],['ln','circ','low L_n raises'],
+['fr','modes','boundary'],['fm','modes','boundary'],['modes','zcs','below f_r gives'],['modes','cap','past peak gain'],['cap','zvs','destroys'],['cap','rr','forces'],['fet','rr','body diode Q_rr'],
+['ilr','sr','n(i_Lr − i_Lm)'],['xfmr','sr','feeds'],['sr','co','charges'],['zcs','sr','eases'],['srctl','sr','times'],['srfault','sr','threatens'],['inrush','srfault','can trigger'],
+['co','inrush','empty C_o'],['sp','inrush','explains'],['ss','inrush','limits'],['pre','inrush','centres orbit'],['hhc','inrush','self-limits'],
+['vcr','hhc','is sensed by'],['vcr','ocp','is sensed by'],['ocp','cap','guards against'],['hhc','dfc','alternative to'],['dfc','lightload','struggles at'],['gain','lightload','flat above f_r'],['burst','lightload','solves'],
+['sim','sp','verifies'],['sim','inrush','reveals'],['cb','hhc','is the basis of'],['fha','rac','uses'],['fet','ddt','C_oss sets'],['lightload','zvs','risks'],['circ','dln','trade-off in']
+].map(([s,t,l])=>({source:s,target:t,label:l}));
+const PATHS={
+'Gain design':['dn','m','fha','gain','q','ln','holdup','dq','dln','fr','dcr'],
+'ZVS chain':['lm','ilm','fet','ddt','zvs','circ','ln','cap'],
+'Why V_Cr matters':['cr','vcr','cb','dcr','hhc','ocp','cap','sp','inrush'],
+'Start-up and SR failure':['co','inrush','sp','pre','ss','hhc','srctl','srfault','sr']};
+const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+const col=c=>`var(--c-${c})`;
+const sub=s=>s.replace(/_([A-Za-z0-9,.]+|\{[^}]*\})/g,(m,g)=>'<sub>'+g.replace(/[{}]/g,'')+'</sub>');
+let sel=null,path=null,pstep=0,hidden=new Set();
+const svg=d3.select('#g'),root=svg.append('g');
+const defs=svg.append('defs');
+defs.append('marker').attr('id','ar').attr('viewBox','0 0 10 10').attr('refX',9).attr('refY',5).attr('markerWidth',7).attr('markerHeight',7).attr('orient','auto').append('path').attr('d','M1 1L9 5L1 9').attr('fill','none').attr('stroke','var(--edge)').attr('stroke-width',1.6);
+defs.append('marker').attr('id','arh').attr('viewBox','0 0 10 10').attr('refX',9).attr('refY',5).attr('markerWidth',7).attr('markerHeight',7).attr('orient','auto').append('path').attr('d','M1 1L9 5L1 9').attr('fill','none').attr('stroke','var(--ink)').attr('stroke-width',1.8);
+const fig=document.getElementById('fig');
+let Wd=fig.clientWidth,Hd=fig.clientHeight;
+const anchors={comp:[-0.36,-0.3],qty:[0.0,-0.12],ana:[0.38,-0.32],phe:[0.3,0.3],ctl:[-0.1,0.42],des:[-0.42,0.14]};
+if(fig.clientWidth<fig.clientHeight){for(const k in anchors){const[x,y]=anchors[k];anchors[k]=[y*1.4,x*1.1];}}
+const R=n=>n.hero?17:(n.cat==='qty'||n.cat==='comp'?12:11);
+const linkG=root.append('g'),llabG=root.append('g'),nodeG=root.append('g');
+const link=linkG.selectAll('path').data(E).join('path').attr('fill','none').attr('stroke','var(--edge)').attr('stroke-width',1.3).attr('marker-end','url(#ar)');
+const llab=llabG.selectAll('text').data(E).join('text').attr('font-size',11).attr('fill','var(--mute)').attr('text-anchor','middle').attr('opacity',0).text(d=>d.label);
+const node=nodeG.selectAll('g').data(N).join('g').attr('tabindex',0).attr('role','button').attr('aria-label',d=>d.label).style('cursor','pointer');
+node.append('circle').attr('r',R).attr('fill',d=>col(d.cat)).attr('stroke','var(--panel)').attr('stroke-width',2.5);
+node.filter(d=>d.hero).append('circle').attr('r',d=>R(d)+5).attr('fill','none').attr('stroke','var(--red)').attr('stroke-width',1.5).attr('stroke-dasharray','3 3');
+node.append('text').attr('x',d=>R(d)+5).attr('y',4).attr('font-size',d=>d.hero?14:13).attr('font-weight',d=>d.hero?700:500).attr('fill','var(--ink)').attr('paint-order','stroke').attr('stroke','var(--panel)').attr('stroke-width',4).attr('stroke-linejoin','round').text(d=>d.label.replace(/_/g,''));
+const sim=d3.forceSimulation(N).force('link',d3.forceLink(E).id(d=>d.id).distance(105).strength(0.25))
+ .force('charge',d3.forceManyBody().strength(fig.clientWidth<600?-380:-620)).force('collide',d3.forceCollide().radius(d=>R(d)+30))
+ .force('x',d3.forceX(d=>anchors[d.cat][0]*Wd).strength(0.09)).force('y',d3.forceY(d=>anchors[d.cat][1]*Hd).strength(0.11));
+const edgePath=d=>{const sx=d.source.x,sy=d.source.y,tx=d.target.x,ty=d.target.y,dx=tx-sx,dy=ty-sy,L=Math.hypot(dx,dy)||1,r=R(d.target)+4;return `M${sx},${sy}L${tx-dx/L*r},${ty-dy/L*r}`;};
+sim.on('tick',()=>{link.attr('d',edgePath);llab.attr('x',d=>(d.source.x+d.target.x)/2).attr('y',d=>(d.source.y+d.target.y)/2-4);node.attr('transform',d=>`translate(${d.x},${d.y})`);});
+const zoom=d3.zoom().scaleExtent([0.3,3]).on('zoom',e=>root.attr('transform',e.transform));
+svg.call(zoom);
+const fitView=()=>{Wd=fig.clientWidth;Hd=fig.clientHeight;const k=Math.min(Wd/1100,Hd/760,1.1);svg.call(zoom.transform,d3.zoomIdentity.translate(Wd/2,Hd/2).scale(Math.max(0.45,k)));};
+sim.stop();for(let i=0;i<500;i++)sim.tick();
+link.attr('d',edgePath);llab.attr('x',d=>(d.source.x+d.target.x)/2).attr('y',d=>(d.source.y+d.target.y)/2-4);node.attr('transform',d=>`translate(${d.x},${d.y})`);
+function fitBounds(){Wd=fig.clientWidth;Hd=fig.clientHeight;const xs=N.map(n=>n.x),ys=N.map(n=>n.y);const x0=Math.min(...xs)-30,x1=Math.max(...xs)+170,y0=Math.min(...ys)-30,y1=Math.max(...ys)+30;
+ const k=Math.max(0.35,Math.min(1.25,Wd/(x1-x0),Hd/(y1-y0)));svg.call(zoom.transform,d3.zoomIdentity.translate(Wd/2-k*(x0+x1)/2,Hd/2-k*(y0+y1)/2).scale(k));}
+fitBounds();
+node.call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(0.2).restart();d.fx=d.x;d.fy=d.y;}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y;}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null;}));
+node.on('click',(e,d)=>{e.stopPropagation();select(d.id);}).on('keydown',(e,d)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(d.id);}});
+svg.on('click',()=>{if(!path)select(null);});
+function neigh(id){const s=new Set([id]);for(const l of E){if(l.source.id===id)s.add(l.target.id);if(l.target.id===id)s.add(l.source.id);}return s;}
+function style(){
+ const hi=sel?neigh(sel):null,ps=path?new Set(PATHS[path].slice(0,pstep+1)):null;
+ node.style('display',d=>hidden.has(d.cat)?'none':null).attr('opacity',d=>ps?(ps.has(d.id)?1:0.15):hi?(hi.has(d.id)?1:0.18):1);
+ node.select('circle').attr('stroke',d=>d.id===sel?'var(--ink)':'var(--panel)').attr('stroke-width',d=>d.id===sel?3.5:2.5);
+ const vis=l=>!hidden.has(l.source.cat)&&!hidden.has(l.target.cat);
+ const on=l=>ps?(ps.has(l.source.id)&&ps.has(l.target.id)):hi?(l.source.id===sel||l.target.id===sel):false;
+ link.style('display',l=>vis(l)?null:'none').attr('stroke',l=>on(l)?'var(--ink)':'var(--edge)').attr('stroke-width',l=>on(l)?2.2:1.3).attr('marker-end',l=>on(l)?'url(#arh)':'url(#ar)').attr('opacity',l=>(ps||hi)?(on(l)?1:0.08):0.55);
+ llab.style('display',l=>vis(l)?null:'none').attr('opacity',l=>on(l)?1:0);
+}
+function relList(title,arr){if(!arr.length)return '';return `<div class="rel"><h3>${title}</h3><ul>${arr.map(([id,l])=>{const n=byId[id];return `<li><button data-go="${id}"><i style="background:${col(n.cat)}"></i><span>${sub(n.label)}</span><em>${sub(l)}</em></button></li>`;}).join('')}</ul></div>`;}
+function render(){
+ const side=document.getElementById('side');
+ let h='';
+ if(!sel){h=`<span class="cat">Start here</span><h2>An LLC stage in one map</h2><p>Six kinds of concept, coloured as in the chips above: physical <b>components</b>, the <b>quantities</b> they create, the <b>analysis</b> methods that predict behaviour, the <b>phenomena</b> that matter in the lab, the <b>control</b> that tames them, and the <b>design choices</b> that close the loop.</p><p>Arrows read "drives" or "affects". The dashed red rings mark the V<sub>Cr</sub> cluster from your recent study.</p><p>Not sure where to begin? Try the <b>Gain design</b> path, then <b>Start-up and SR failure</b>.</p>`;}
+ else{const n=byId[sel];
+  const out=E.filter(l=>l.source.id===sel).map(l=>[l.target.id,l.label]),inc=E.filter(l=>l.target.id===sel).map(l=>[l.source.id,l.label]);
+  h=`<span class="cat"><i style="background:${col(n.cat)}"></i>${CATS[n.cat]}</span><h2>${sub(n.label)}</h2><p>${sub(n.text)}</p><div class="fx">${sub(n.eq)}</div><p style="color:var(--mute);font-size:15px">${sub(n.note)}</p>`;
+  if(n.lab)h+=`<p class="lab"><a href="${LAB}">See it live: ${n.lab} in the LLC Vcr Lab ↗</a></p>`;
+  h+=relList('Drives / affects',out)+relList('Driven by',inc);}
+ if(path){const P=PATHS[path];h+=`<div class="pathbox"><span class="cat">Path: ${sub(path)}</span><p style="font-size:14px;color:var(--mute);margin-top:4px">Step ${pstep+1} of ${P.length}</p><div class="nav"><button id="prev" ${pstep?'':'disabled'}>Previous</button><button id="next" class="on">${pstep<P.length-1?'Next':'Finish'}</button><button id="exit">Exit path</button></div></div>`;}
+ side.innerHTML=h;
+ side.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{path=null;markPaths();select(b.dataset.go);});
+ const nx=side.querySelector('#next'),pv=side.querySelector('#prev'),ex=side.querySelector('#exit');
+ if(nx)nx.onclick=()=>{const P=PATHS[path];if(pstep<P.length-1){pstep++;sel=P[pstep];render();style();focusNode(sel);}else{path=null;markPaths();render();style();}};
+ if(pv)pv.onclick=()=>{pstep--;sel=PATHS[path][pstep];render();style();focusNode(sel);};
+ if(ex)ex.onclick=()=>{path=null;markPaths();render();style();};
+}
+function focusNode(id){const n=byId[id];if(!n||n.x==null)return;const t=d3.zoomTransform(svg.node());svg.transition().duration(500).call(zoom.translateTo,n.x,n.y);}
+function select(id){sel=id;render();style();}
+document.getElementById('chips').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="true"><i style="background:${col(k)}"></i>${v}</button>`).join('');
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const c=b.dataset.c;hidden.has(c)?hidden.delete(c):hidden.add(c);b.classList.toggle('off',hidden.has(c));b.setAttribute('aria-pressed',!hidden.has(c));style();});
+document.getElementById('paths').innerHTML=Object.keys(PATHS).map(p=>`<button data-p="${p}">${sub(p)}</button>`).join('');
+function markPaths(){document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===path));}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{path=b.dataset.p;pstep=0;sel=PATHS[path][0];hidden.clear();document.querySelectorAll('.chip').forEach(c=>c.classList.remove('off'));markPaths();render();style();focusNode(sel);});
+const q=document.getElementById('q');
+q.addEventListener('input',()=>{const s=q.value.trim().toLowerCase().replace(/[_\s]/g,'');if(!s)return;const n=N.find(n=>n.label.toLowerCase().replace(/[_\s]/g,'').includes(s)||n.id===s);if(n){path=null;markPaths();select(n.id);focusNode(n.id);}});
+new ResizeObserver(()=>{const w=fig.clientWidth,h=fig.clientHeight;if(Math.abs(w-Wd)>40||Math.abs(h-Hd)>40){Wd=w;Hd=h;sim.force('x').x(d=>anchors[d.cat][0]*Wd);sim.force('y').y(d=>anchors[d.cat][1]*Hd);fitBounds();}}).observe(fig);
+render();style();
+}
+</script></body></html>

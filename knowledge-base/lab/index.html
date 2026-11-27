@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLC Vcr Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical bench instrument; terse, exact, expert
+   IDEA: an X-Y oscilloscope front panel wired across the resonant capacitor
+   PICTURE: live Vcr vs Z0·iLr state-plane orbit, large, with arc centres and fading trail
+   COLOUR and TYPE: steel panel, black ink, alarm red reserved for Vcr (the hero) and faults; Inter Tight + Inter
+   LAYOUT: experiments strip, then scope dominant left with readouts + time traces right, controls, history, notes */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#1f2428);--ink:light-dark(#0d1013,#e8ecef);--mute:light-dark(#5a636b,#98a2aa);--line:light-dark(#b9c1c8,#3a4248);--grid:light-dark(#e9edf0,#272d32);--band:light-dark(#dfe4e8,#2c3338);--red:#e8251a;--ok:light-dark(#0d1013,#e8ecef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:24px;margin-bottom:12px}
+.lede{max-width:68ch;margin:12px 0 0;color:var(--mute)}
+sub{font-size:.72em}
+.fig{position:relative;min-height:300px}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.panel{background:var(--panel);border-radius:10px;padding:16px}
+.top{padding-bottom:8px}
+.exp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button,select{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button.pri{background:var(--red);color:#fff;border-color:var(--red)}
+.card{border-left:0}.card h3{font:700 19px "Inter Tight",sans-serif;margin:0 0 6px}.card p{margin:0;font-size:16px}
+.card .look{margin-top:8px;color:var(--mute);font-size:15px}
+.lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;padding-top:8px}
+.cap{font-size:14px;color:var(--mute);margin-bottom:8px}
+.plane{aspect-ratio:1/1;min-height:300px;max-height:660px}
+.key{font-size:13px;color:var(--mute);margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.sw{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--ink)}
+.sw.r{background:var(--red)}.sw.g{background:var(--mute)}.sw.b{background:var(--band);height:10px}
+.side{display:flex;flex-direction:column;gap:16px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline}
+.big{font:700 clamp(36px,5vw,52px)/1 "Inter Tight",sans-serif;color:var(--red);white-space:nowrap}
+.hero .lbl{font-size:14px;color:var(--mute)}
+.pred{grid-column:1/-1;font-size:15px}
+.badge{display:inline-block;padding:4px 10px;border-radius:6px;font-weight:600;font-size:14px;background:var(--band)}
+.badge.bad{background:var(--red);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:14px}
+.stats div{font-size:13px;color:var(--mute)}.stats b{display:block;font:600 17px Inter,sans-serif;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.wave{min-height:300px}
+.ctl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;margin-top:16px}
+.ctl{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.ctl .cl{display:flex;justify-content:space-between;gap:8px}.ctl output{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ctl.dim{opacity:.38}
+input[type=range]{width:100%;height:32px;accent-color:var(--red)}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px}.chk input{width:20px;height:20px;accent-color:var(--red)}
+.transport{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.transport label{display:flex;align-items:center;gap:8px;font-size:14px}
+.transport input[type=range]{width:140px}
+.histfig{min-height:280px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.notes p{margin:4px 0 0;font-size:15px}.notes h3{font:700 17px "Inter Tight",sans-serif;margin:0}
+details{margin-top:16px;font-size:15px}summary{cursor:pointer;font-weight:600;min-height:32px}
+@media(max-width:900px){.lab,.exp{grid-template-columns:minmax(0,1fr)}.ctl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.schwrap{overflow-x:auto}.sch{display:block;width:100%;min-width:720px;height:auto}
+.sch .w{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
+.sch .dev rect{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}.sch .dev text{font:600 12px Inter,sans-serif;fill:var(--ink)}
+.sch .dev.on rect{fill:var(--red);stroke:var(--red)}.sch .dev.on text{fill:#fff}
+.sch .dio path{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}.sch .dio.on path{fill:var(--red);stroke:var(--red)}
+.sch .t{font:13px Inter,sans-serif;fill:var(--ink)}.sch .tm{font:12px Inter,sans-serif;fill:var(--mute)}.sch .tv{font:600 13px Inter,sans-serif;fill:var(--ink)}.sch .tr{font:700 13px Inter,sans-serif;fill:var(--red)}
+.sch .jd{fill:var(--ink)}
+.now{margin:10px 0 0;font-size:15px}.now b{color:var(--red)}
+@media(max-width:600px){.ctl-grid,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.plane{max-height:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head><body>
+<div id="probe" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><i data-k="ink" style="color:var(--ink)"></i><i data-k="mute" style="color:var(--mute)"></i><i data-k="grid" style="color:var(--grid)"></i><i data-k="line" style="color:var(--line)"></i><i data-k="band" style="color:var(--band)"></i><i data-k="red" style="color:var(--red)"></i><i data-k="panel" style="color:var(--panel)"></i></div>
+
+<header class="band top"><div class="wrap">
+<h1>Why V<sub>Cr</sub> matters: an LLC tank you can watch</h1>
+<p class="lede">A live, cycle-by-cycle simulation of an LLC stage. The big plot is the tank's state plane: the present v<sub>Cr</sub> and i<sub>Lr</sub> fully decide what the tank does next. Pick an experiment, then change things yourself.</p>
+<p class="lede" style="margin-top:6px">Part of the <a href="../" style="color:var(--red);font-weight:600">LLC Knowledge Base ↗</a> · <a href="../graph/" style="color:var(--ink);font-weight:600">Knowledge graph ↗</a></p>
+</div></header>
+
+<section class="band" style="padding-top:12px;padding-bottom:8px"><div class="wrap exp">
+<div><div class="cap">Experiments</div><div class="btns" id="lessons"></div></div>
+<div class="panel card" id="lcard" aria-live="polite"></div>
+</div></section>
+
+<main class="band lab wrap" style="padding-left:max(4vw,16px);padding-right:max(4vw,16px)">
+<section class="panel">
+<div class="cap">State plane. x: v<sub>Cr</sub> (V), y: Z<sub>0</sub>·i<sub>Lr</sub> (V). With this scaling every L<sub>r</sub>–C<sub>r</sub> arc is a circle.</div>
+<div class="fig plane"><canvas id="cp" aria-label="State plane plot of resonant capacitor voltage against scaled resonant current"></canvas></div>
+<div class="key"><span><i class="sw r"></i>latest cycle</span><span><i class="sw g"></i>earlier cycles</span><span>○ steady-state centre of C<sub>r</sub></span><span>+ centre of the arc being drawn now</span></div>
+</section>
+<section class="side">
+<div class="panel">
+<div class="hero"><span class="big" id="r-dsw">–</span><span class="lbl">ΔV<sub>Cr</sub> between switching edges (simulated)</span>
+<div class="pred">Input charge per cycle ÷ C<sub>r</sub> predicts <b id="r-dth">–</b>. <span style="color:var(--mute)">The two agree because Cr can only be charged by the current the bridge draws from the input.</span></div></div>
+<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px"><span class="badge" id="zvs">–</span><span class="badge" id="reg">–</span></div>
+<div class="stats">
+<div>V<sub>Cr</sub> peak<b id="r-vpk">–</b></div><div>V<sub>Cr</sub> min<b id="r-vmin">–</b></div><div>V<sub>Cr</sub> DC (average)<b id="r-vdc">–</b></div>
+<div>ΔV<sub>Cr</sub> peak-to-peak<b id="r-pp">–</b></div><div>|i<sub>Lr</sub>| peak<b id="r-ipk">–</b></div><div>SR peak current<b id="r-isr">–</b></div>
+<div>V<sub>o</sub><b id="r-vo">–</b></div><div>P<sub>o</sub><b id="r-po">–</b></div><div>Gain M<b id="r-M">–</b></div>
+<div>f<sub>s</sub> (actual)<b id="r-fs">–</b></div><div>f<sub>r</sub><b id="r-fr">–</b></div><div>Q · L<sub>n</sub><b id="r-Q">–</b></div>
+</div></div>
+<div class="panel">
+<div class="cap">Time traces, last <span id="wlbl">2</span> cycles</div>
+<div class="fig wave"><canvas id="cw" aria-label="Waveforms of bridge voltage, capacitor voltage, resonant and magnetizing current"></canvas></div>
+<div class="key"><span><i class="sw b"></i>v<sub>ab</sub> bridge</span><span><i class="sw r"></i>v<sub>Cr</sub></span><span><i class="sw" style="background:none;border-top:2px dotted var(--ink)"></i>v<sub>Lr</sub> = L<sub>r</sub>·di<sub>Lr</sub>/dt</span><span><i class="sw"></i>i<sub>Lr</sub></span><span><i class="sw g"></i>i<sub>Lm</sub> (gap to i<sub>Lr</sub> = reflected SR current)</span></div>
+</div>
+</section>
+</main>
+
+<section class="band" style="padding-top:8px;padding-bottom:8px"><div class="wrap panel">
+<div class="cap">Circuit being simulated. Parts that are conducting right now are filled red. Pause and use "+⅛ cycle" to walk through one period.</div>
+<div class="schwrap"><svg class="sch" id="sch" viewBox="0 0 1000 320" role="img" aria-label="LLC converter schematic with live conduction states"></svg></div>
+<p class="now" id="now"></p>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="wrap panel">
+<div class="transport">
+<button id="run" class="pri">Pause</button><button id="cold">Cold restart</button><button id="settle">Jump to steady state</button><button id="one">+1 cycle</button><button id="eighth">+⅛ cycle</button>
+<label>Speed <input type="range" id="spd" min="0" max="100" value="38"><output id="spdo"></output></label>
+<label>Window <select id="win"><option value="2">2 cycles</option><option value="8">8 cycles</option><option value="40">40 cycles</option></select></label>
+</div>
+<div class="ctl-grid" id="ctls"></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:8px">
+<label class="chk">Topology <select id="topo"><option value="hb">Half-bridge</option><option value="fb">Full-bridge</option></select></label>
+<label class="chk">Control <select id="ctrl"><option value="freq">Fixed frequency</option><option value="vcr">Vcr charge control</option></select></label>
+<label class="chk"><input type="checkbox" id="pre"><span>Pre-charge C<sub>r</sub> to its DC bias at start</span></label>
+<label class="chk"><input type="checkbox" id="ss"><span>Soft-start (frequency or ΔV<sub>Cr</sub> ramp)</span></label>
+</div>
+<p style="font-size:14px;color:var(--mute);margin:8px 0 0">Parameter changes apply live. "Cold restart" starts again from C<sub>r</sub> and C<sub>o</sub> discharged, unless pre-charge is on.</p>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="wrap panel">
+<div class="cap">Cycle-by-cycle history (latest 200 cycles): V<sub>Cr</sub> envelope with its DC, |i<sub>Lr</sub>| peak (red = a hard-switched cycle), V<sub>o</sub></div>
+<div class="fig histfig"><canvas id="ch" aria-label="History of capacitor voltage envelope, peak current and output voltage per cycle"></canvas></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>What Vcr tells you</h2>
+<div class="notes">
+<div class="panel"><h3>It measures power</h3><p>ΔV<sub>Cr</sub> between edges = Q<sub>in</sub>/C<sub>r</sub>, so P<sub>in</sub> = V<sub>in</sub>·C<sub>r</sub>·f<sub>s</sub>·ΔV in a half-bridge (×2 in a full-bridge). Try halving R<sub>L</sub>.</p></div>
+<div class="panel"><h3>It sets the stress on Cr</h3><p>Peak = DC bias + half the swing. Heavy load, low f<sub>s</sub> or a small C<sub>r</sub> push it up, and it sets C<sub>r</sub>'s voltage rating and dielectric loss.</p></div>
+<div class="panel"><h3>It's a better control handle</h3><p>Switching when v<sub>Cr</sub> crosses a threshold commands energy per cycle directly. You get a near first-order plant and inherent power limiting. Try the charge-control experiment.</p></div>
+<div class="panel"><h3>It warns you before faults</h3><p>If current reverses before the switch turns off, the orbit has slipped into capacitive mode. Hard commutation and body-diode recovery follow.</p></div>
+<div class="panel"><h3>It's where start-up goes wrong</h3><p>Two hazards stack up. The empty C<sub>o</sub> shorts the transformer, so the orbit radius grows every half-cycle. In a half-bridge, C<sub>r</sub> also starts at 0 V instead of V<sub>in</sub>/2, which throws the orbit off-centre and hard-switches the first cycles.</p></div>
+</div>
+<details class="panel"><summary>Model and assumptions</summary>
+<p>Time-domain simulation with symplectic Euler at about 1500 steps per resonant period. Switches are ideal and there is no C<sub>oss</sub>: during dead time the bridge node follows the current polarity through a body diode, so ZVS is judged by the sign of i<sub>Lr</sub> at the end of each dead time. The rectifier is an ideal diode stage that clamps L<sub>m</sub> to ±n·V<sub>o</sub> while it conducts. Everything is lossless, with C<sub>o</sub> = 470 µF and a resistive load, running open loop. Charge control switches when v<sub>Cr</sub> reaches DC ± ΔV/2, with minimum and maximum on-time guards. All numbers are model results, not measurements of any real part.</p></details>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const P={topo:'hb',ctrl:'freq',Vin:390,fs:138,Vth:240,R:0.5,Lr:60,Cr:22,Lm:300,n:16,td:150,pre:true,ss:true,win:2};
+const CT=[
+{id:'Vin',l:'Input voltage V<sub>in</sub>',min:300,max:420,st:1,u:'V'},
+{id:'fs',l:'Switching frequency f<sub>s</sub>',min:60,max:300,st:1,u:'kHz',m:'freq'},
+{id:'Vth',l:'ΔV<sub>Cr</sub> command',min:20,max:500,st:5,u:'V',m:'vcr'},
+{id:'R',l:'Load R<sub>L</sub>',min:0.15,max:6,st:0.01,u:'Ω'},
+{id:'Lr',l:'L<sub>r</sub>',min:20,max:120,st:1,u:'µH'},
+{id:'Cr',l:'C<sub>r</sub>',min:5,max:60,st:0.5,u:'nF'},
+{id:'Lm',l:'L<sub>m</sub>',min:100,max:1000,st:10,u:'µH'},
+{id:'n',l:'Turns ratio n',min:8,max:48,st:0.5,u:''},
+{id:'td',l:'Dead time',min:50,max:500,st:10,u:'ns'}];
+$('ctls').innerHTML=CT.map(c=>`<label class="ctl" data-m="${c.m||''}" id="w-${c.id}"><span class="cl"><span>${c.l}</span><output id="o-${c.id}"></output></span><input type="range" id="c-${c.id}" min="${c.min}" max="${c.max}" step="${c.st}"></label>`).join('');
+
+const LES=[
+{n:'1 · Steady state',s:{topo:'hb',ctrl:'freq',fs:138,R:0.5,pre:true,ss:true,Vin:390,Lr:60,Cr:22,Lm:300,n:16,td:150},go:'settle',
+h:'Steady state at resonance',t:'The orbit sits centred on V<sub>in</sub>/2, which is C<sub>r</sub>\'s DC bias in a half-bridge. Round arcs are L<sub>r</sub>–C<sub>r</sub> resonance while the SR conducts. The flatter stretches are where L<sub>m</sub> joins the tank because the rectifier is off.',k:'Compare the red ΔV<sub>Cr</sub> with the predicted Q<sub>in</sub>/C<sub>r</sub>: they match.'},
+{n:'2 · Heavy load',s:{topo:'hb',ctrl:'freq',fs:138,R:0.25,pre:true,ss:true},go:'settle',
+h:'Double the load',t:'Halving R<sub>L</sub> roughly doubles the orbit. The V<sub>Cr</sub> swing tracks power almost linearly, and V<sub>Cr</sub> peak (DC + swing/2) is what C<sub>r</sub> must be rated for.',k:'Watch V<sub>Cr</sub> peak and |i<sub>Lr</sub>| peak. Then drag C<sub>r</sub> down and see the stress climb.'},
+{n:'3 · Light load',s:{topo:'hb',ctrl:'freq',fs:138,R:5,pre:true,ss:true},go:'settle',
+h:'Light load',t:'The orbit shrinks to the magnetizing-current ellipse, so the V<sub>Cr</sub> swing is small. ZVS still holds because i<sub>Lm</sub> alone is enough to swing the node.',k:'Push L<sub>m</sub> up to 1000 µH: less circulating current, but the ZVS margin shrinks.'},
+{n:'4 · Cold start, unprotected',s:{topo:'hb',ctrl:'freq',fs:138,R:0.5,pre:false,ss:false},go:'cold',
+h:'Cold start: Cr at 0 V, no soft-start',t:'The empty C<sub>o</sub> clamps the secondary near 0 V, so the tank is effectively shorted and driven at its own resonance. Each half-cycle adds roughly V<sub>in</sub> to the orbit radius. In this model, |i<sub>Lr</sub>| reaches about 13× its steady-state peak within 3 cycles, the first cycles are hard-switched, and V<sub>o</sub> overshoots to about 2×. The model is lossless, so the overshoot is exaggerated.',k:'Tick pre-charge alone and cold-restart: it barely helps. Here the empty C<sub>o</sub> at f<sub>r</sub> is the main hazard, and C<sub>r</sub> offset only adds to it.'},
+{n:'5 · Start-up done right',s:{topo:'hb',ctrl:'freq',fs:138,R:0.5,pre:true,ss:true},go:'cold',
+h:'Soft-start + pre-charged Cr',t:'f<sub>s</sub> starts at 2.5× and sweeps down, so the tank is driven far above resonance while C<sub>o</sub> fills. Soft-start alone cuts the peak from about 35 A to about 7 A, but a couple of cycles are still hard-switched while the off-centre orbit settles. Pre-charging C<sub>r</sub> to V<sub>in</sub>/2 removes those cycles and brings the peak to about 5 A.',k:'Untick pre-charge and cold-restart: look for the red bars in the history strip.'},
+{n:'6 · Below resonance',s:{topo:'hb',ctrl:'freq',fs:78,R:0.2,pre:true,ss:true},go:'settle',
+h:'Heavy load below resonance: capacitive mode',t:'With f<sub>s</sub> well below f<sub>r</sub> and a heavy load, i<sub>Lr</sub> reverses before the switch turns off. The node can\'t commutate softly, so the incoming FET turns on into the opposite body diode.',k:'The ZVS badge goes red. Raise f<sub>s</sub> slowly and find where ZVS comes back.'},
+{n:'7 · Charge control',s:{topo:'hb',ctrl:'vcr',Vth:240,R:0.5,pre:false,ss:true},go:'cold',
+h:'Vcr charge control from a cold Cr',t:'Now the bridge switches when v<sub>Cr</sub> crosses DC ± ΔV/2 (dashed red lines). Energy per cycle is commanded directly, so even from 0 V the orbit lands on centre within a few cycles, with no hard switching and no V<sub>o</sub> overshoot.',k:'Untick soft-start and cold-restart: the peak only rises to about 12 A, against about 35 A under fixed frequency. Then move the ΔV<sub>Cr</sub> command and watch P<sub>o</sub> follow almost linearly.'},
+{n:'8 · Full-bridge',s:{topo:'fb',ctrl:'freq',fs:138,R:0.5,n:32,pre:false,ss:false},go:'cold',
+h:'Full-bridge: no DC bias',t:'v<sub>ab</sub> swings ±V<sub>in</sub>, so C<sub>r</sub>\'s orbit is centred on 0 V and a cold C<sub>r</sub> already sits at its centre. The swing per watt is half that of a half-bridge.',k:'Cold-started without soft-start, the peak current is about as bad as the half-bridge. That confirms the empty C<sub>o</sub> as the main start-up hazard. Turn soft-start on and restart.'}];
+$('lessons').innerHTML=LES.map((l,i)=>`<button data-i="${i}">${l.n}</button>`).join('');
+
+const K={};
+function calc(){
+ K.Vin=P.Vin;K.fs=P.fs*1e3;K.Lr=P.Lr*1e-6;K.Cr=P.Cr*1e-9;K.Lm=P.Lm*1e-6;K.n=P.n;K.R=P.R;K.Co=470e-6;K.td=P.td*1e-9;K.Vth=P.Vth;
+ K.Tr=2*Math.PI*Math.sqrt(K.Lr*K.Cr);K.fr=1/K.Tr;K.Z0=Math.sqrt(K.Lr/K.Cr);K.dt=K.Tr/1500;
+ K.vc=P.topo==='hb'?K.Vin/2:0;
+ const f=P.ctrl==='freq'?K.fs:(S.last?S.last.f:K.fr);K.spc=1/f/K.dt;K.tsk=Math.max(1,Math.round(K.spc/300));
+}
+const S={last:null};
+const TR=9000,tx=new Float32Array(TR),ty=new Float32Array(TR);let ti=0,tn=0;
+const WR=40000,wt=new Float64Array(WR),wv=new Float32Array(WR),wc=new Float32Array(WR),wi_=new Float32Array(WR),wm=new Float32Array(WR),wl=new Float32Array(WR);let wi=0,wn=0;
+let hist=[],ext=0,running=true;
+function newAcc(){return {pin:0,vavg:0,vmax:-1e9,vmin:1e9,ipk:0,ispk:0,T:0,zHS:true,zLS:true,vOn:S.vCr,vOff:S.vCr};}
+function reset(){
+ S.t=0;S.vLr=0;S.iLr=0;S.iLm=0;S.vo=0;S.ph=0;S.phT=0;S.rec=0;S.cyc=0;S.sc=0;S.v=0;S.isec=0;S.last=null;
+ calc();S.vCr=P.pre?K.vc:0;S.acc=newAcc();ti=tn=wi=wn=0;hist=[];ext=0;
+}
+function vab(){
+ const hb=P.topo==='hb',V=K.Vin;
+ if(S.ph===0)return V; if(S.ph===2)return hb?0:-V;
+ return S.iLr>0?(hb?0:-V):V;
+}
+function ssf(){
+ if(!P.ss)return {f:1,v:1};const x=Math.min(1,S.t/(60*K.Tr));return {f:1+1.5*(1-x),v:0.15+0.85*x};
+}
+function endCycle(){
+ const a=S.acc;
+ if(a.T>0){const T=a.T,f=1/T,pin=a.pin/T,qin=pin*T/K.Vin;
+  const r={T,f,pin,vmax:a.vmax,vmin:a.vmin,vavg:a.vavg/T,ipk:a.ipk,ispk:a.ispk,dsw:a.vOff-a.vOn,dth:qin/K.Cr/(P.topo==='hb'?1:2),zHS:a.zHS,zLS:a.zLS,vo:S.vo};
+  S.last=r;hist.push(r);if(hist.length>200)hist.shift();}
+ S.cyc++;S.acc=newAcc();
+}
+function gate(){
+ if(S.ph===0||S.ph===2){
+  let end;const s=ssf();
+  if(P.ctrl==='freq'){const f=K.fs*s.f;end=S.phT>=Math.max(0.05/f,1/(2*f)-K.td);}
+  else{const th=K.Vth*s.v/2,hit=S.ph===0?S.vCr>=K.vc+th:S.vCr<=K.vc-th;end=(hit&&S.phT>=0.08*K.Tr)||S.phT>=1/(2*0.35*K.fr);}
+  if(end){if(S.ph===0)S.acc.vOff=S.vCr;S.ph++;S.phT=0;}
+ }else if(S.phT>=K.td){
+  if(S.ph===1){S.acc.zLS=S.iLr>0;S.ph=2;}else{S.acc.zHS=S.iLr<0;S.ph=0;endCycle();}
+  S.phT=0;
+ }
+}
+function step(dt){
+ const v=vab();
+ if(S.rec!==0&&(S.iLr-S.iLm)*S.rec<=0){S.rec=0;S.iLm=S.iLr;}
+ if(S.rec===0){const vt=K.Lm/(K.Lr+K.Lm)*(v-S.vCr);if(Math.abs(vt)>K.n*S.vo)S.rec=vt>0?1:-1;}
+ let is=0;
+ if(S.rec!==0){const vL=S.rec*K.n*S.vo;S.vLr=v-S.vCr-vL;S.iLr+=(v-S.vCr-vL)/K.Lr*dt;S.iLm+=vL/K.Lm*dt;is=K.n*Math.abs(S.iLr-S.iLm);}
+ else{S.vLr=K.Lr/(K.Lr+K.Lm)*(v-S.vCr);S.iLr+=(v-S.vCr)/(K.Lr+K.Lm)*dt;S.iLm=S.iLr;}
+ S.vCr+=S.iLr/K.Cr*dt;
+ S.vo+=(is-S.vo/K.R)/K.Co*dt;if(S.vo<0)S.vo=0;
+ S.t+=dt;S.phT+=dt;S.v=v;S.isec=is;
+ const a=S.acc;a.pin+=v*S.iLr*dt;a.vavg+=S.vCr*dt;a.T+=dt;
+ if(S.vCr>a.vmax)a.vmax=S.vCr;if(S.vCr<a.vmin)a.vmin=S.vCr;const ai=Math.abs(S.iLr);if(ai>a.ipk)a.ipk=ai;if(is>a.ispk)a.ispk=is;
+ gate();
+}
+function advance(n,rec,stopCyc){
+ const c0=S.cyc;
+ for(let k=0;k<n;k++){
+  step(K.dt);
+  if(rec&&++S.sc>=K.tsk){S.sc=0;
+   tx[ti]=S.vCr;ty[ti]=K.Z0*S.iLr;ti=(ti+1)%TR;if(tn<TR)tn++;
+   wt[wi]=S.t;wv[wi]=S.v;wc[wi]=S.vCr;wi_[wi]=S.iLr;wm[wi]=S.iLm;wl[wi]=S.vLr;wi=(wi+1)%WR;if(wn<WR)wn++;}
+  if(stopCyc&&S.cyc!==c0)break;
+ }
+}
+function settle(){calc();advance(Math.round(K.spc*420),false);calc();ti=tn=wi=wn=0;advance(Math.round(K.spc*12),true);}
+
+const col={};
+function readCols(){for(const el of document.querySelectorAll('#probe i'))col[el.dataset.k]=getComputedStyle(el).color;}
+function fit(c){const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h;}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,W:r.width,H:r.height};}
+function nice(v){const p=10**Math.floor(Math.log10(v)),m=v/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+const cp=$('cp'),cw=$('cw'),ch=$('ch');
+function drawPlane(){
+ const {x,W,H}=fit(cp);x.clearRect(0,0,W,H);if(W<10)return;
+ const vc=K.vc,cnt=Math.min(tn,TR);let tg=20;
+ for(let k=0;k<cnt;k++){const i=(ti-cnt+k+TR)%TR,dx=Math.abs(tx[i]-vc),dy=Math.abs(ty[i]);if(dx>tg)tg=dx;if(dy>tg)tg=dy;}
+ ext=tg>ext?tg:ext+(tg-ext)*0.04;
+ const s=(Math.min(W,H)/2-22)/(ext*1.08),X=v=>W/2+(v-vc)*s,Y=v=>H/2-v*s;
+ const g=nice(ext/2.5);x.lineWidth=1;x.font='12px Inter,sans-serif';
+ const vL=vc-W/2/s,vR=vc+W/2/s,yM=H/2/s;let lastLbl=-1e9;
+ for(let v=Math.ceil(vL/g)*g;v<=vR;v+=g){const px=X(v);x.strokeStyle=col.grid;x.beginPath();x.moveTo(px,0);x.lineTo(px,H);x.stroke();
+  if(px-lastLbl>48&&px>14&&px<W-14){x.fillStyle=col.mute;x.textAlign='center';x.fillText(Math.round(v),px,H-6);lastLbl=px;}}
+ for(let v=Math.ceil(-yM/g)*g;v<=yM;v+=g){const py=Y(v);x.strokeStyle=col.grid;x.beginPath();x.moveTo(0,py);x.lineTo(W,py);x.stroke();
+  if(Math.abs(v)>1e-9&&py>14&&py<H-22){x.fillStyle=col.mute;x.textAlign='left';x.fillText(Math.round(v),6,py-4);}}
+ x.strokeStyle=col.line;x.beginPath();x.moveTo(0,Y(0));x.lineTo(W,Y(0));x.stroke();
+ if(P.topo==='hb'&&X(0)>0&&X(0)<W){x.setLineDash([4,4]);x.beginPath();x.moveTo(X(0),0);x.lineTo(X(0),H);x.stroke();x.setLineDash([]);x.fillStyle=col.mute;x.textAlign='left';x.fillText('0 V',X(0)+4,16);}
+ if(P.ctrl==='vcr'){const th=K.Vth*ssf().v/2;x.strokeStyle=col.red;x.setLineDash([6,5]);for(const v of [vc-th,vc+th]){x.beginPath();x.moveTo(X(v),0);x.lineTo(X(v),H);x.stroke();}x.setLineDash([]);}
+ const seg=24;x.lineWidth=1.5;x.strokeStyle=col.mute;
+ for(let sg=0;sg<seg;sg++){const a=Math.floor(cnt*sg/seg),b=Math.min(cnt-1,Math.floor(cnt*(sg+1)/seg));if(b-a<1)continue;
+  x.globalAlpha=0.06+0.6*((sg+1)/seg)**2;x.beginPath();for(let k=a;k<=b;k++){const i=(ti-cnt+k+TR)%TR;k===a?x.moveTo(X(tx[i]),Y(ty[i])):x.lineTo(X(tx[i]),Y(ty[i]));}x.stroke();}
+ x.globalAlpha=1;const lc=Math.min(cnt,Math.round(K.spc/K.tsk));
+ if(lc>1){x.strokeStyle=col.red;x.lineWidth=2.4;x.beginPath();for(let k=cnt-lc;k<cnt;k++){const i=(ti-cnt+k+TR)%TR;k===cnt-lc?x.moveTo(X(tx[i]),Y(ty[i])):x.lineTo(X(tx[i]),Y(ty[i]));}x.stroke();}
+ x.strokeStyle=col.ink;x.lineWidth=1.5;x.beginPath();x.arc(X(vc),Y(0),6,0,7);x.stroke();
+ x.fillStyle=col.ink;x.textAlign='left';x.font='600 12px Inter,sans-serif';x.fillText(P.topo==='hb'?'Vin/2':'0 V',X(vc)+9,Y(0)+16);
+ const cc=S.rec!==0?S.v-S.rec*K.n*S.vo:S.v,cx=X(cc);
+ if(cx>-10&&cx<W+10){x.strokeStyle=col.ink;x.lineWidth=2;x.beginPath();x.moveTo(cx-6,Y(0));x.lineTo(cx+6,Y(0));x.moveTo(cx,Y(0)-6);x.lineTo(cx,Y(0)+6);x.stroke();}
+ x.fillStyle=col.red;x.strokeStyle=col.panel;x.lineWidth=2;x.beginPath();x.arc(X(S.vCr),Y(K.Z0*S.iLr),5.5,0,7);x.fill();x.stroke();
+}
+function drawWave(){
+ const {x,W,H}=fit(cw);x.clearRect(0,0,W,H);if(W<10)return;
+ const T=(S.last?S.last.T:1/K.fs)*P.win,t0=S.t-T,cnt=Math.min(wn,WR);let m=0;
+ for(;m<cnt;m++){const i=(wi-1-m+WR)%WR;if(wt[i]<t0)break;}
+ if(m<2)return;
+ let vlo=0,vhi=1,im=0.1;
+ for(let j=0;j<m;j++){const i=(wi-1-j+WR)%WR;vlo=Math.min(vlo,wv[i],wc[i],wl[i]);vhi=Math.max(vhi,wv[i],wc[i],wl[i]);im=Math.max(im,Math.abs(wi_[i]),Math.abs(wm[i]));}
+ const pv=(vhi-vlo)*0.08;vlo-=pv;vhi+=pv;im*=1.1;
+ const L=44,R=8,h1=H/2-10,b0=H/2+6,h2=H/2-12;
+ const X=t=>L+(t-t0)/T*(W-L-R),YV=v=>4+(vhi-v)/(vhi-vlo)*h1,YI=i=>b0+(im-i)/(2*im)*h2;
+ x.font='12px Inter,sans-serif';x.fillStyle=col.mute;x.textAlign='right';
+ for(const v of [vhi-pv,0,vlo+pv]){if(Math.abs(v)<1e-9&&v!==0)continue;const y=YV(v);x.strokeStyle=col.grid;x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillText(Math.round(v)+' V',L-4,y+4);}
+ for(const v of [im/1.1,0,-im/1.1]){const y=YI(v);x.strokeStyle=col.grid;x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillText(v.toFixed(1)+' A',L-4,y+4);}
+ const seq=[];for(let j=m-1;j>=0;j--)seq.push((wi-1-j+WR)%WR);
+ x.fillStyle=col.band;x.beginPath();x.moveTo(X(wt[seq[0]]),YV(0));for(const i of seq)x.lineTo(X(wt[i]),YV(wv[i]));x.lineTo(X(wt[seq[seq.length-1]]),YV(0));x.closePath();x.fill();
+ const line=(arr,Y,c,w,d)=>{x.strokeStyle=c;x.lineWidth=w;x.setLineDash(d||[]);x.beginPath();seq.forEach((i,k)=>k?x.lineTo(X(wt[i]),Y(arr[i])):x.moveTo(X(wt[i]),Y(arr[i])));x.stroke();x.setLineDash([]);};
+ line(wl,YV,col.ink,1.4,[2,3]);line(wc,YV,col.red,2);line(wm,YI,col.mute,1.6,[5,4]);line(wi_,YI,col.ink,1.8);
+ x.fillStyle=col.mute;x.textAlign='right';x.fillText((T*1e6).toFixed(1)+' µs window',W-R,H-2);
+}
+function drawHist(){
+ const {x,W,H}=fit(ch);x.clearRect(0,0,W,H);if(W<10||hist.length<1)return;
+ const n=hist.length,L=56,R=8,rows=[[6,0.44],[0.5,0.25],[0.78,0.2]].map(([a,b])=>[a<1?a*H:a,b*H]);
+ const X=k=>L+(k+0.5)/200*(W-L-R),bw=Math.max(1,(W-L-R)/200-1);
+ x.font='12px Inter,sans-serif';x.textAlign='right';
+ let lo=1e9,hi=-1e9;for(const r of hist){lo=Math.min(lo,r.vmin,K.vc);hi=Math.max(hi,r.vmax,K.vc);}if(hi-lo<10){hi+=5;lo-=5;}
+ const [y1,h1]=rows[0],YV=v=>y1+(hi-v)/(hi-lo)*h1;
+ x.fillStyle=col.band;x.beginPath();hist.forEach((r,k)=>k?x.lineTo(X(k),YV(r.vmax)):x.moveTo(X(k),YV(r.vmax)));for(let k=n-1;k>=0;k--)x.lineTo(X(k),YV(hist[k].vmin));x.closePath();x.fill();
+ x.strokeStyle=col.mute;x.setLineDash([4,4]);x.beginPath();x.moveTo(L,YV(K.vc));x.lineTo(W-R,YV(K.vc));x.stroke();x.setLineDash([]);
+ x.strokeStyle=col.red;x.lineWidth=2;x.beginPath();hist.forEach((r,k)=>k?x.lineTo(X(k),YV(r.vavg)):x.moveTo(X(k),YV(r.vavg)));x.stroke();
+ x.fillStyle=col.mute;x.fillText(Math.round(hi)+' V',L-4,y1+10);x.fillText(Math.round(lo)+' V',L-4,y1+h1);
+ const [y2,h2]=rows[1];let ip=0.1;for(const r of hist)ip=Math.max(ip,r.ipk);
+ hist.forEach((r,k)=>{const hh=r.ipk/ip*h2;x.fillStyle=(r.zHS&&r.zLS)?col.ink:col.red;x.fillRect(X(k)-bw/2,y2+h2-hh,bw,hh);});
+ x.fillStyle=col.mute;x.fillText(ip.toFixed(1)+' A',L-4,y2+10);x.fillText('|iLr|pk',L-4,y2+h2);
+ const [y3,h3]=rows[2];let vm=1;for(const r of hist)vm=Math.max(vm,r.vo);
+ x.strokeStyle=col.ink;x.lineWidth=1.8;x.beginPath();hist.forEach((r,k)=>{const y=y3+h3-r.vo/vm*h3;k?x.lineTo(X(k),y):x.moveTo(X(k),y);});x.stroke();
+ x.fillStyle=col.mute;x.fillText(vm.toFixed(1)+' V',L-4,y3+10);x.fillText('Vo',L-4,y3+h3);
+}
+const f1=(v,d=0)=>Number.isFinite(v)?v.toFixed(d):'–',set=(id,t)=>{$(id).textContent=t;};
+function readouts(){
+ const r=S.last;set('r-fr',f1(K.fr/1e3,1)+' kHz');
+ const Rac=8*K.n*K.n*K.R/Math.PI**2;set('r-Q',f1(K.Z0/Rac,2)+' · '+f1(K.Lm/K.Lr,1));
+ set('r-vo',f1(S.vo,2)+' V');set('r-po',f1(S.vo*S.vo/K.R,0)+' W');
+ set('r-M',f1((P.topo==='hb'?2:1)*K.n*S.vo/K.Vin,3));
+ if(!r){for(const id of ['r-dsw','r-dth','r-vpk','r-vmin','r-vdc','r-pp','r-ipk','r-isr','r-fs'])set(id,'–');return;}
+ set('r-dsw',f1(r.dsw,0)+' V');set('r-dth',f1(r.dth,0)+' V');
+ set('r-vpk',f1(r.vmax,0)+' V');set('r-vmin',f1(r.vmin,0)+' V');set('r-vdc',f1(r.vavg,0)+' V');set('r-pp',f1(r.vmax-r.vmin,0)+' V');
+ set('r-ipk',f1(r.ipk,2)+' A');set('r-isr',f1(r.ispk,1)+' A');set('r-fs',f1(r.f/1e3,1)+' kHz');
+ const z=$('zvs'),ok=r.zHS&&r.zLS;z.className='badge'+(ok?'':' bad');
+ z.textContent=ok?'ZVS on both edges':(!r.zHS?'Hard turn-on: high side switches into the conducting low-side body diode':'Hard turn-on: low side loses ZVS');
+ const q=r.f/K.fr;set('reg',q>1.02?'Above resonance':q<0.98?'Below resonance':'At resonance');
+}
+
+function syncUI(){
+ for(const c of CT){$('c-'+c.id).value=P[c.id];$('o-'+c.id).textContent=(+P[c.id]).toFixed(c.st<1?(c.st<0.1?2:1):0)+(c.u?' '+c.u:'');
+  $('w-'+c.id).classList.toggle('dim',!!c.m&&c.m!==P.ctrl);}
+ $('topo').value=P.topo;$('ctrl').value=P.ctrl;$('pre').checked=P.pre;$('ss').checked=P.ss;$('wlbl').textContent=P.win;
+}
+for(const c of CT)$('c-'+c.id).addEventListener('input',e=>{P[c.id]=+e.target.value;calc();syncUI();});
+$('topo').addEventListener('change',e=>{const was=P.topo;P.topo=e.target.value;if(was!==P.topo)P.n=Math.min(48,Math.max(8,P.topo==='fb'?P.n*2:P.n/2));calc();syncUI();});
+$('ctrl').addEventListener('change',e=>{P.ctrl=e.target.value;calc();syncUI();});
+$('pre').addEventListener('change',e=>{P.pre=e.target.checked;});
+$('ss').addEventListener('change',e=>{P.ss=e.target.checked;});
+$('win').addEventListener('change',e=>{P.win=+e.target.value;syncUI();});
+const runB=$('run');const setRun=v=>{running=v;runB.textContent=v?'Pause':'Run';};
+runB.addEventListener('click',()=>setRun(!running));
+$('cold').addEventListener('click',()=>{reset();setRun(true);});
+$('settle').addEventListener('click',()=>{settle();});
+$('eighth').addEventListener('click',()=>{setRun(false);calc();advance(Math.round(K.spc/8),true);});
+$('one').addEventListener('click',()=>{setRun(false);calc();advance(Math.round(K.spc*4),true,true);});
+const spd=()=>Math.round(10**(+$('spd').value/100*Math.log10(300)));
+$('spd').addEventListener('input',()=>{$('spdo').textContent=spd()+' cycles/s';});$('spdo').textContent=spd()+' cycles/s';
+function lesson(i){const l=LES[i];Object.assign(P,l.s);
+ document.querySelectorAll('#lessons button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+ $('lcard').innerHTML=`<h3>${l.h}</h3><p>${l.t}</p><p class="look">${l.k}</p>`;
+ $('spd').value=l.go==='cold'?14:38;$('spdo').textContent=spd()+' cycles/s';syncUI();reset();if(l.go==='settle')settle();setRun(true);}
+$('lessons').addEventListener('click',e=>{const b=e.target.closest('button');if(b)lesson(+b.dataset.i);});
+
+
+const sch=$('sch');let schTopo='';
+const hc=(x,y,n,r)=>`M${x} ${y}`+` a${r} ${r} 0 0 1 ${2*r} 0`.repeat(n);
+const vc=(x,y,n,r,sw)=>`M${x} ${y}`+` a${r} ${r} 0 0 ${sw} 0 ${2*r}`.repeat(n);
+const sw=(id,x,y,lb)=>`<path class="w" d="M${x} ${y-34}H${x+30}V${y+34}H${x}"/><g id="${id}" class="dev"><rect x="${x-14}" y="${y-24}" width="28" height="48" rx="3"/><text x="${x}" y="${y+5}" text-anchor="middle">${lb}</text></g><g id="${id}d" class="dio"><path d="M${x+22} ${y+7}L${x+38} ${y+7}L${x+30} ${y-6}Z"/><path d="M${x+22} ${y-6}H${x+38}"/></g>`;
+const sr=(id,x,y,lb)=>`<g id="${id}" class="dev"><rect x="${x-24}" y="${y-13}" width="48" height="26" rx="3"/><text x="${x}" y="${y+4}" text-anchor="middle">${lb}</text></g>`;
+const jd=(x,y)=>`<circle class="jd" cx="${x}" cy="${y}" r="3.2"/>`;
+function buildSch(){
+ const fb=P.topo==='fb';schTopo=P.topo;let g='';
+ g+=`<path class="w" d="M50 30H${fb?300:170}M50 30V141M50 189V300H${fb?300:540}"/>`;
+ g+=`<circle cx="50" cy="165" r="24" fill="none" stroke="currentColor" style="stroke:var(--ink);stroke-width:1.8"/><text class="t" x="50" y="160" text-anchor="middle">+</text><text class="t" x="50" y="180" text-anchor="middle">−</text>`;
+ g+=`<text class="t" x="82" y="160">V<tspan font-size="10" dy="3">in</tspan></text><text class="tv" id="s-vin" x="82" y="182"></text>`;
+ g+=`<path class="w" d="M170 30V300"/>`+sw('q1',170,90,'Q1')+sw('q2',170,225,'Q2')+jd(170,150);
+ g+=`<text class="t" x="208" y="145">v<tspan font-size="10" dy="3">ab</tspan></text><text class="tv" id="s-vab" x="232" y="145"></text>`;
+ if(fb){g+=`<path class="w" d="M300 30V300"/>`+sw('q3',300,100,'Q3')+sw('q4',300,268,'Q4')+jd(300,230)+jd(300,30)+jd(300,300);
+  g+=`<path class="w" d="M170 150H292a8 8 0 0 1 16 0H350"/><path class="w" d="M540 230H300"/>`;}
+ else g+=`<path class="w" d="M170 150H350"/><path class="w" d="M540 230V300"/>`+jd(540,300);
+ g+=`<path class="w" d="${hc(350,150,4,10)}H474M474 134V166M484 134V166M484 150H600"/>`;
+ g+=`<text class="t" x="390" y="128" text-anchor="middle">L<tspan font-size="10" dy="3">r</tspan></text><text class="tm" x="390" y="108" text-anchor="middle">v<tspan font-size="9" dy="3">Lr</tspan><tspan dy="-3"> </tspan><tspan id="s-vlr" class="tv"></tspan></text><text class="tv" id="s-ilr" x="390" y="182" text-anchor="middle"></text>`;
+ g+=`<text class="t" x="479" y="126" text-anchor="middle">C<tspan font-size="10" dy="3">r</tspan></text><text class="tr" id="s-vcr" x="479" y="186" text-anchor="middle"></text>`;
+ g+=`<path class="w" d="M540 150V160${vc(540,160,3,10,0).slice(9)}V230H600V220"/>`+jd(540,150)+jd(540,230);
+ g+=`<text class="t" x="526" y="196" text-anchor="end">L<tspan font-size="10" dy="3">m</tspan></text><text class="tv" id="s-ilm" x="526" y="214" text-anchor="end"></text>`;
+ g+=`<path class="w" d="M600 150V160${vc(600,160,3,10,1).slice(9)}"/><path class="w" d="M618 140V240M623 140V240"/><circle class="jd" cx="592" cy="160" r="2.6"/>`;
+ g+=`<text class="tm" x="598" y="126" text-anchor="end" id="s-n"></text>`;
+ g+=`<path class="w" d="M640 105V115${vc(640,115,3,10,0).slice(9)}V205${vc(640,205,3,10,0).slice(9)}V275"/><circle class="jd" cx="650" cy="117" r="2.6"/><circle class="jd" cx="650" cy="207" r="2.6"/>`;
+ g+=`<path class="w" d="M640 105H706M754 105H960V275H754M706 275H640"/>`+sr('sr1',730,105,'SR1')+sr('sr2',730,275,'SR2')+jd(640,190);
+ g+=`<path class="w" d="M640 190H890M760 190V204M748 204H772M752 209H768M757 214H763"/>`;
+ g+=`<text class="tm" x="700" y="180">i<tspan font-size="9" dy="3">SR</tspan></text><text class="tv" id="s-isr" x="718" y="180"></text>`;
+ g+=`<path class="w" d="M820 105V142M806 142H834M806 150H834M820 150V190"/>`+jd(820,105)+jd(820,190);
+ g+=`<text class="t" x="800" y="150" text-anchor="end">C<tspan font-size="10" dy="3">o</tspan></text>`;
+ g+=`<path class="w" d="M890 105V125L898 130L882 136L898 142L882 148L898 154L882 160L890 165V190"/>`+jd(890,105);
+ g+=`<text class="t" x="876" y="150" text-anchor="end">R<tspan font-size="10" dy="3">L</tspan></text>`;
+ g+=`<text class="t" x="850" y="92" text-anchor="middle">V<tspan font-size="10" dy="3">o</tspan></text><text class="tv" id="s-vo" x="866" y="92"></text>`;
+ sch.innerHTML=g;
+}
+function schUpdate(){
+ if(schTopo!==P.topo)buildSch();
+ const fb=P.topo==='fb',dead=S.ph===1||S.ph===3,pos=S.iLr>0,on=new Set();
+ if(S.ph===0){on.add('q1');if(fb)on.add('q4');}
+ else if(S.ph===2){on.add('q2');if(fb)on.add('q3');}
+ else if(pos){on.add('q2d');if(fb)on.add('q3d');}else{on.add('q1d');if(fb)on.add('q4d');}
+ if(S.rec===1)on.add('sr1');if(S.rec===-1)on.add('sr2');
+ for(const id of ['q1','q2','q3','q4','sr1','sr2']){const e=sch.querySelector('#'+id);if(e)e.classList.toggle('on',on.has(id));const d=sch.querySelector('#'+id+'d');if(d)d.classList.toggle('on',on.has(id+'d'));}
+ const st=(id,t)=>{const e=sch.querySelector('#'+id);if(e)e.textContent=t;};
+ st('s-vin',f1(K.Vin,0)+' V');st('s-vab',f1(S.v,0)+' V');st('s-ilr',(pos?'→ ':'← ')+f1(Math.abs(S.iLr),2)+' A');
+ st('s-vlr',f1(S.vLr,0)+' V');st('s-vcr',f1(S.vCr,0)+' V');st('s-ilm',(S.iLm>0?'↓ ':'↑ ')+f1(Math.abs(S.iLm),2)+' A');st('s-isr',f1(S.isec,1)+' A');
+ st('s-vo',f1(S.vo,2)+' V');st('s-n','n = '+f1(K.n,1)+' : 1 : 1');
+ let a;
+ if(!dead)a=`<b>${S.ph===0?(fb?'Q1 + Q4':'Q1'):(fb?'Q2 + Q3':'Q2')} on</b>.`;
+ else{const nxt=S.ph===1?(fb?'Q2 + Q3':'Q2'):(fb?'Q1 + Q4':'Q1'),dio=pos?(fb?'D2 + D3':'D2'):(fb?'D1 + D4':'D1'),zvs=S.ph===1?pos:!pos;
+  a=`<b>Dead time</b>: i<sub>Lr</sub> freewheels through body diode ${dio}, so ${nxt} will turn on ${zvs?'at zero voltage (ZVS)':'<b>hard</b>, and that diode then has to recover'}.`;}
+ const b=S.rec!==0?` <b>SR${S.rec===1?1:2} conducting</b>: L<sub>m</sub> is clamped to ±n·V<sub>o</sub> and L<sub>r</sub> resonates with C<sub>r</sub>, which draws the circular arcs on the state plane.`:` <b>Rectifier off</b>: L<sub>m</sub> joins L<sub>r</sub> in a slower L<sub>r</sub>+L<sub>m</sub>–C<sub>r</sub> resonance, which draws the flat stretches of the orbit.`;
+ $('now').innerHTML=a+b;
+}
+let fr=0;
+function frame(){
+ if(running){calc();advance(Math.min(300000,Math.round(spd()/60*K.spc)),true);}
+ if(fr%30===0)readCols();
+ drawPlane();drawWave();drawHist();if(fr%5===0)readouts();if(fr%2===0||!running)schUpdate();fr++;
+ requestAnimationFrame(frame);
+}
+readCols();lesson(0);frame();
+}
+</script></body></html>

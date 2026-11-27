@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLC Knowledge Base</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: internal engineering handbook; terse, exact, practical; written for FAEs and design engineers
+   IDEA: a bound lab handbook with tabbed sections — sidebar like a binder's index, pages like spec sheets
+   PICTURE: home opens on a live gain-curve instrument; each page leads with its key figure or table
+   COLOUR and TYPE: steel ground, white sheets, black ink, alarm red for warnings and the one key value; Inter Tight + Inter
+   LAYOUT: sticky top bar with search, binder index left, sheet right; index collapses to a scrolling tab row on phones */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#1f2428);--ink:light-dark(#0d1013,#e8ecef);--mute:light-dark(#57606a,#98a2aa);--line:light-dark(#c3cad0,#343b41);--soft:light-dark(#eef1f3,#191d21);--red:#e8251a;--grid:light-dark(#e6eaed,#2a3035)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:84px}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--panel);display:flex;gap:16px;align-items:center;padding:10px max(3vw,16px)}
+.brand{font:700 19px "Inter Tight",sans-serif;white-space:nowrap;text-decoration:none}
+.brand span{color:var(--red)}
+.srch{margin-left:auto;position:relative;width:min(420px,52vw)}
+.srch input{width:100%;min-height:44px;border-radius:8px;border:0;padding:8px 12px;font:16px Inter,sans-serif;background:var(--panel);color:var(--ink)}
+.res{position:absolute;right:0;left:0;top:50px;background:var(--panel);color:var(--ink);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-height:60vh;overflow:auto;display:none}
+.res.on{display:block}
+.res button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;font:15px Inter,sans-serif;color:var(--ink);cursor:pointer;min-height:44px}
+.res button:hover,.res button:focus{background:var(--soft)}
+.res b{display:block;font-weight:600}.res small{color:var(--mute)}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;max-width:1320px;margin:0 auto;padding:24px max(3vw,16px) 64px}
+nav.idx{position:sticky;top:84px;align-self:start;display:flex;flex-direction:column;gap:2px}
+nav.idx .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+nav.idx a{display:flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:500}
+nav.idx a:hover{background:light-dark(#c9d0d6,#23292e)}
+nav.idx a.on{background:var(--panel);box-shadow:inset 3px 0 0 var(--red);border-radius:0 8px 8px 0}
+main section{background:var(--panel);border-radius:12px;padding:clamp(20px,3.4vw,44px)}
+main section[hidden]{display:none}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,4vw,46px);margin:0 0 10px}
+h2{font-size:26px;margin:36px 0 10px}
+h3{font-size:19px;margin:24px 0 6px}
+p,li{max-width:72ch}
+.lede{font-size:18px;color:var(--mute);margin-top:0}
+.key{border-left:0;background:var(--soft);border-radius:10px;padding:14px 18px;margin:16px 0}
+.key b.r{color:var(--red)}
+.warn{background:light-dark(#fde9e7,#3a1715);border-radius:10px;padding:14px 18px;margin:16px 0}
+.warn b{color:var(--red)}
+.fx{font-weight:600;background:var(--soft);padding:2px 6px;border-radius:5px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.bad td{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0}
+.card{display:block;background:var(--soft);border-radius:10px;padding:16px;text-decoration:none;min-height:44px}
+.card b{display:block;font:700 18px "Inter Tight",sans-serif;margin-bottom:4px}
+.card span{color:var(--mute);font-size:15px}
+.card:hover{outline:2px solid var(--ink)}
+.inst{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:stretch;margin:18px 0}
+.fig{position:relative;min-height:340px;background:var(--soft);border-radius:10px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:flex;flex-direction:column;gap:10px}
+.ctl label{display:flex;flex-direction:column;font-size:14px}
+.ctl label span{display:flex;justify-content:space-between}.ctl output{font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;accent-color:var(--red)}
+.big{font:700 clamp(34px,4vw,48px)/1 "Inter Tight",sans-serif;color:var(--red)}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps>li{counter-increment:s;position:relative;padding-left:52px;margin:22px 0;max-width:none}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:-2px;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--panel);display:grid;place-items:center;font:700 17px "Inter Tight",sans-serif}
+.pb{border:1px solid var(--line);border-radius:10px;padding:4px 18px 14px;margin:16px 0}
+.pb h3{margin-top:14px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:5px;background:var(--soft);margin-right:6px}
+dl.gl{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 20px}
+dl.gl dt{font-weight:600}dl.gl dd{margin:0;color:var(--ink)}
+.scroll{overflow-x:auto}
+.kpis{display:flex;flex-wrap:wrap;gap:6px 22px;margin:8px 0 6px;color:var(--mute);font-size:14px}.kpis b{font:700 26px "Inter Tight",sans-serif;color:var(--ink);margin-right:4px}
+.lib{border:1px solid var(--line);border-radius:10px;padding:2px 16px 12px;margin:10px 0}.lib h3{margin-top:12px}.lib ul{margin:6px 0 8px;padding-left:20px}.lib li{font-size:15px}
+.srcs{display:flex;flex-wrap:wrap;gap:6px}a.src,span.src{display:inline-flex;align-items:center;gap:6px;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:38px;text-decoration:none;background:var(--panel)}a.src:hover{border-color:var(--ink)}span.src{color:var(--mute)}
+.ty{font:600 11px Inter,sans-serif;font-style:normal;border-radius:4px;padding:2px 6px;color:#fff}.ty.chat{background:#3d63c9}.ty.app{background:#e8251a}.ty.paper{background:#6b4fb8}.ty.repo{background:#3b3f46}.ty.note{background:#7a8290}.ty.kb{background:#23845a}
+.foot{font-size:14px;color:var(--mute);margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
+button,select{font:500 15px Inter,sans-serif}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr);padding-top:12px}nav.idx{position:sticky;top:64px;z-index:4;flex-direction:row;overflow-x:auto;background:var(--bg);padding:6px 0;gap:4px}nav.idx .grp{display:none}nav.idx a{flex:none;white-space:nowrap;background:var(--panel)}nav.idx a.on{box-shadow:inset 0 -3px 0 var(--red);border-radius:8px}.inst{grid-template-columns:minmax(0,1fr)}dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dd{margin-bottom:8px}}
+@media(max-width:600px){.brand{font-size:16px}.srch{width:auto;flex:1}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="top"><a class="brand" href="#home">LLC <span>Knowledge Base</span></a>
+<div class="srch"><input id="q" type="search" placeholder="Search: ZVS, hold-up, Vcr, start-up…" aria-label="Search the knowledge base" autocomplete="off"><div class="res" id="res" role="listbox"></div></div></header>
+<div class="shell">
+<nav class="idx" id="idx" aria-label="Sections">
+<a href="#home">Home</a><a href="#study-map">Study map</a>
+<div class="grp">Fundamentals</div>
+<a href="#how-it-works">How an LLC works</a><a href="#regions">Operating regions</a><a href="#gain">Gain and FHA</a><a href="#zvs">ZVS and dead time</a><a href="#vcr">Why Vcr matters</a>
+<div class="grp">Vcr deep dive</div>
+<a href="#vcr-calc">Calculating Vcr</a><a href="#state-plane">State-plane method</a><a href="#mind-map">Vcr mind map</a><a href="#video">Video: why Vcr matters</a>
+<div class="grp">Design</div>
+<a href="#design">Design procedure</a><a href="#formulas">Formula sheet</a>
+<div class="grp">Field</div>
+<a href="#troubleshooting">Troubleshooting</a><a href="#glossary">Glossary</a><a href="#tools">Tools and media</a>
+</nav>
+<main id="main">
+
+<section data-page="home">
+<h1>LLC resonant converter knowledge base</h1>
+<p class="lede">One reference for how LLC stages work, how to design them and how to debug them in the field. Written for 400 V-class data-center and server PSU stages. Start with the gain instrument below, or pick a section.</p>
+<div class="inst">
+<div class="fig"><svg id="gsvg" role="img" aria-label="FHA gain curves of an LLC tank"></svg></div>
+<div class="ctl">
+<div><div style="font-size:14px;color:var(--mute)">Peak gain at the selected Q</div><div class="big" id="gpk">–</div><div id="gmsg" style="font-size:15px;margin-top:6px"></div></div>
+<label><span>L<sub>n</sub> = L<sub>m</sub>/L<sub>r</sub><output id="oln"></output></span><input type="range" id="ln" min="2" max="10" step="0.1" value="4"></label>
+<label><span>Q at max load<output id="oq"></output></span><input type="range" id="qq" min="0.1" max="1.2" step="0.01" value="0.45"></label>
+<label><span>Required M<sub>max</sub> (min V<sub>in</sub>)<output id="om"></output></span><input type="range" id="mm" min="1" max="1.8" step="0.01" value="1.3"></label>
+<p style="font-size:14px;color:var(--mute);margin:0">Grey curves: Q = 0.2, 0.3, 0.5, 0.7, 1.0. Red: your Q. Dashed: required gain. The worked example in the design procedure uses L<sub>n</sub> 4, Q 0.45 at 110 % load, M<sub>max</sub> 1.30.</p>
+</div></div>
+<div class="key"><b>Today's Vcr session:</b> The <a href="#study-map">Study map</a> links each question you asked to its answer: the Vcr Lab app, schematics, v<sub>Lr</sub>, calculation methods, the mind map, the state-plane deep dive, the video and the knowledge graph.</div>
+<h2>Start here</h2>
+<div class="grid">
+<a class="card" href="#how-it-works"><b>1 · How an LLC works</b><span>The stage, one switching period, why it soft-switches</span></a>
+<a class="card" href="#regions"><b>2 · Operating regions</b><span>Above, at and below f<sub>r</sub>, and the capacitive edge</span></a>
+<a class="card" href="#gain"><b>3 · Gain and FHA</b><span>R<sub>ac</sub>, Q, L<sub>n</sub> and reading gain curves</span></a>
+<a class="card" href="#zvs"><b>4 · ZVS and dead time</b><span>The charge budget that makes soft switching work</span></a>
+<a class="card" href="#vcr"><b>5 · Why Vcr matters</b><span>Power, stress, control, faults, start-up</span></a>
+<a class="card" href="#vcr-calc"><b>Calculating Vcr</b><span>Four methods from quick to exact, checked against the simulation</span></a>
+<a class="card" href="#state-plane"><b>State-plane method</b><span>Exact peaks, centre jumps, cold-start spiral</span></a>
+<a class="card" href="#design"><b>6 · Design procedure</b><span>390 V → 12 V, 300 W worked step by step</span></a>
+<a class="card" href="#troubleshooting"><b>Troubleshooting</b><span>Six field playbooks: symptoms, checks, fixes</span></a>
+<a class="card" href="#tools"><b>Tools and media</b><span>Live simulator, knowledge graph, explainer video</span></a>
+</div>
+<p class="foot">Engineering reference material. Numbers in worked examples come from FHA and an ideal time-domain model; confirm every design with full simulation including C<sub>oss</sub>, and on the bench.</p>
+</section>
+
+<section data-page="how-it-works" hidden>
+<h1>How an LLC converter works</h1>
+<p class="lede">A square wave drives a series resonant tank. The tank filters the square wave into a near-sinusoidal current, and the transformer and rectifier turn that back into DC. Changing the switching frequency moves the tank along its gain curve, and that's how the output is regulated.</p>
+<h2>The four blocks</h2>
+<table class="stack"><thead><tr><th>Block</th><th>Parts</th><th>Job</th></tr></thead><tbody>
+<tr><td>Switching bridge</td><td>Half-bridge (2 FETs) or full-bridge (4 FETs)</td><td>Makes a 50 % square wave v<sub>ab</sub>: 0↔V<sub>in</sub> (HB) or ±V<sub>in</sub> (FB)</td></tr>
+<tr><td>Resonant tank</td><td>L<sub>r</sub>, C<sub>r</sub>, L<sub>m</sub></td><td>Frequency-dependent gain; provides magnetizing current for ZVS</td></tr>
+<tr><td>Transformer</td><td>Turns ratio n, often with integrated L<sub>r</sub> as leakage</td><td>Isolation; reflects V<sub>o</sub> as ±nV<sub>o</sub> across L<sub>m</sub></td></tr>
+<tr><td>Rectifier and filter</td><td>SR FETs (centre-tapped or full-bridge), C<sub>o</sub></td><td>Rectifies n(i<sub>Lr</sub> − i<sub>Lm</sub>) into DC</td></tr>
+</tbody></table>
+<h2>One switching period at f<sub>s</sub> = f<sub>r</sub> (half-bridge)</h2>
+<ol class="steps">
+<li><b>Dead time before Q1.</b> i<sub>Lr</sub> is negative (equal to −I<sub>Lm,pk</sub>). It discharges Q1's C<sub>oss</sub>, charges Q2's and then flows in Q1's body diode. Q1 turns on at zero voltage.</li>
+<li><b>Q1 on, SR1 conducting.</b> L<sub>m</sub> is clamped to +nV<sub>o</sub>, so i<sub>Lm</sub> ramps linearly. L<sub>r</sub> and C<sub>r</sub> ring at f<sub>r</sub> and i<sub>Lr</sub> is a half sine above the i<sub>Lm</sub> ramp. Power flows to the output.</li>
+<li><b>End of the half-period.</b> At f<sub>r</sub>, i<sub>Lr</sub> has just come back down to i<sub>Lm</sub>, so SR1's current reaches zero naturally.</li>
+<li><b>Dead time before Q2.</b> i<sub>Lr</sub> = +I<sub>Lm,pk</sub> swings the node to 0 V. Q2 turns on with ZVS.</li>
+<li><b>Q2 on, SR2 conducting.</b> The mirror image of step 2 with −nV<sub>o</sub> across L<sub>m</sub>.</li>
+</ol>
+<div class="key"><b>Why it's efficient:</b> primary FETs turn on at zero voltage (no C<sub>oss</sub> loss), and SRs turn off near zero current. Switching loss nearly disappears, which is what allows 100 kHz–1 MHz operation with SiC/GaN.</div>
+<h2>Half-bridge or full-bridge</h2>
+<table class="stack"><thead><tr><th></th><th>Half-bridge</th><th>Full-bridge</th></tr></thead><tbody>
+<tr><td>Gain at f<sub>r</sub></td><td>M = 2nV<sub>o</sub>/V<sub>in</sub> = 1</td><td>M = nV<sub>o</sub>/V<sub>in</sub> = 1</td></tr>
+<tr><td>C<sub>r</sub> DC bias</td><td>V<sub>in</sub>/2</td><td>0 V</td></tr>
+<tr><td>Device current at same power</td><td>2×</td><td>1×</td></tr>
+<tr><td>Typical use</td><td>≤ 1.5–2 kW</td><td>3 kW+ shelves and modules</td></tr>
+</tbody></table>
+</section>
+
+<section data-page="regions" hidden>
+<h1>Operating regions</h1>
+<p class="lede">Where f<sub>s</sub> sits relative to f<sub>r</sub> and f<sub>m</sub> decides the current shape, which devices soft-switch and where the losses go.</p>
+<table class="stack"><thead><tr><th>Region</th><th>Gain</th><th>SR current</th><th>Primary</th><th>Watch for</th></tr></thead><tbody>
+<tr><td><b>Above f<sub>r</sub></b></td><td>M &lt; 1</td><td>Continuous: commutates off with current</td><td>ZVS, smaller circulating current</td><td>SR turn-off timing, Q<sub>rr</sub>; gain flattens at light load</td></tr>
+<tr><td><b>At f<sub>r</sub></b></td><td>M = 1 for any load</td><td>Ends exactly at the edge</td><td>ZVS</td><td>Best efficiency point; design nominal V<sub>in</sub> here</td></tr>
+<tr><td><b>f<sub>peak</sub> to f<sub>r</sub></b></td><td>M &gt; 1</td><td>Discontinuous: ZCS</td><td>ZVS (inductive)</td><td>More circulating current; SR must not stay on after zero</td></tr>
+<tr class="bad"><td><b>Below f<sub>peak</sub></b></td><td>Gain falls again</td><td>Disturbed</td><td>Capacitive: hard turn-on into a body diode</td><td>Reverse recovery, shoot-through. Never operate here.</td></tr>
+</tbody></table>
+<div class="warn"><b>The capacitive boundary moves with load.</b> f<sub>peak</sub> sits close to f<sub>m</sub> at no load and rises toward f<sub>r</sub> as load increases. An overload at low line can push the converter past it. Protect with a minimum-frequency clamp, OCP and capacitive-mode detection.</div>
+<h2>Key frequencies</h2>
+<p><span class="fx">f<sub>r</sub> = 1/(2π√(L<sub>r</sub>C<sub>r</sub>))</span> and <span class="fx">f<sub>m</sub> = 1/(2π√((L<sub>r</sub>+L<sub>m</sub>)C<sub>r</sub>))</span>. In the worked design f<sub>r</sub> = 141 kHz and f<sub>m</sub> = 63 kHz, and hold-up operation reaches down to 91 kHz.</p>
+<p>See the live waveforms of each region in the <a href="#tools">LLC Vcr Lab</a> (experiments 1, 3 and 6).</p>
+</section>
+
+<section data-page="gain" hidden>
+<h1>Gain and first-harmonic approximation (FHA)</h1>
+<p class="lede">FHA replaces the square waves with their fundamental and the rectifier with an equivalent resistor. That gives a closed-form gain that is accurate near f<sub>r</sub> and good enough to size the tank.</p>
+<h2>The three normalised parameters</h2>
+<table><thead><tr><th>Parameter</th><th>Definition</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>f<sub>n</sub></td><td><span class="fx">f<sub>s</sub> / f<sub>r</sub></span></td><td>Where on the curve you are</td></tr>
+<tr><td>L<sub>n</sub></td><td><span class="fx">L<sub>m</sub> / L<sub>r</sub></span></td><td>Curve steepness, magnetizing current</td></tr>
+<tr><td>Q</td><td><span class="fx">√(L<sub>r</sub>/C<sub>r</sub>) / R<sub>ac</sub></span>, with <span class="fx">R<sub>ac</sub> = 8n²R<sub>L</sub>/π²</span></td><td>Load damping; higher Q = lower peak gain</td></tr>
+</tbody></table>
+<div class="key"><span class="fx">M = 1 / √[ (1 + 1/L<sub>n</sub> − 1/(L<sub>n</sub>f<sub>n</sub>²))² + Q²(f<sub>n</sub> − 1/f<sub>n</sub>)² ]</span></div>
+<h2>Reading gain curves</h2>
+<ul>
+<li>Every curve passes through <b>M = 1 at f<sub>n</sub> = 1</b>, independent of load. That's why nominal input is designed there.</li>
+<li>To the <b>right of each peak</b> the tank is inductive (ZVS possible); to the <b>left</b> it is capacitive.</li>
+<li>The <b>peak gain</b> must exceed M<sub>max</sub> at the heaviest load (highest Q), with margin. This is usually set by hold-up.</li>
+<li>At <b>light load</b> (Q → 0) the curve flattens above f<sub>r</sub> toward M = L<sub>n</sub>/(L<sub>n</sub>+1). Regulating below that needs burst mode.</li>
+</ul>
+<h2>Limits of FHA</h2>
+<p>FHA treats i<sub>Lm</sub> as a sine when it is really a triangle, and it ignores discontinuous SR current below f<sub>r</sub>. Expect errors of a few percent near f<sub>r</sub>, growing at f<sub>n</sub> ≪ 1 and at light load. Use time-domain simulation to confirm the hold-up corner and every transient.</p>
+<p>Explore it with the gain instrument on the <a href="#home">home page</a>.</p>
+</section>
+
+<section data-page="zvs" hidden>
+<h1>ZVS and dead time</h1>
+<p class="lede">ZVS is a charge budget. During the dead time, the tank current must move both FETs' output charge before the incoming FET turns on.</p>
+<div class="key"><b>Condition (half-bridge):</b> <span class="fx">I<sub>Lm,pk</sub> · t<sub>d</sub> ≳ 2·Q<sub>oss</sub>(V<sub>in</sub>)</span> with <span class="fx">I<sub>Lm,pk</sub> = nV<sub>o</sub> / (4L<sub>m</sub>f<sub>s</sub>)</span></div>
+<p>Use Q<sub>oss</sub> (or C<sub>o(tr)</sub>), not the small-signal C<sub>oss</sub> at 400 V: superjunction C<sub>oss</sub> is highly non-linear, and most of the charge sits at low voltage.</p>
+<h2>Worked check</h2>
+<p>Worked design at nominal: I<sub>Lm,pk</sub> = 16 × 12.2 / (4 × 190 µH × 141 kHz) = <b>1.82 A</b>. With t<sub>d</sub> = 150 ns the tank moves 273 nC, which supports FETs with up to about 136 nC Q<sub>oss</sub> each at 390 V.</p>
+<h2>Dead-time window</h2>
+<ul>
+<li><b>Too short:</b> the node hasn't finished swinging, giving partial hard turn-on.</li>
+<li><b>Too long:</b> i<sub>Lm</sub> decays, or the resonant current reverses, and the node swings back. ZVS is lost again and body-diode conduction loss rises.</li>
+<li><b>Adaptive dead time</b> (dv/dt sensing in modern controllers) tracks both edges across load and line.</li>
+</ul>
+<h2>What kills ZVS</h2>
+<table class="stack"><thead><tr><th>Cause</th><th>Mechanism</th><th>Fix</th></tr></thead><tbody>
+<tr><td>Large L<sub>m</sub> (high L<sub>n</sub>)</td><td>Too little magnetizing current</td><td>Lower L<sub>m</sub>, accepting the circulating-loss trade-off</td></tr>
+<tr><td>Capacitive mode</td><td>Current already reversed at turn-off</td><td>Minimum f<sub>s</sub> clamp, OCP, capacitive detection</td></tr>
+<tr><td>High f<sub>s</sub> at light load</td><td>I<sub>Lm,pk</sub> ∝ 1/f<sub>s</sub> shrinks</td><td>Burst mode; cap f<sub>max</sub></td></tr>
+<tr><td>Large C<sub>oss</sub> parts</td><td>Charge budget exceeded</td><td>Choose devices by Q<sub>oss</sub>; SiC/GaN</td></tr>
+</tbody></table>
+</section>
+
+<section data-page="vcr" hidden>
+<h1>Why the resonant-capacitor voltage matters</h1>
+<p class="lede">v<sub>Cr</sub> together with i<sub>Lr</sub> fully describes the tank. Frequency is what you command; v<sub>Cr</sub> and i<sub>Lr</sub> are what the tank actually does.</p>
+<table class="stack"><thead><tr><th>#</th><th>Role</th><th>Key relation</th></tr></thead><tbody>
+<tr><td>1</td><td>Power meter</td><td><span class="fx">ΔV<sub>Cr,edge</sub> = Q<sub>in</sub>/C<sub>r</sub> ⇒ P<sub>in</sub> = V<sub>in</sub>C<sub>r</sub>f<sub>s</sub>ΔV</span> (HB; FB ×2)</td></tr>
+<tr><td>2</td><td>Component stress</td><td><span class="fx">V<sub>pk</sub> = DC + ΔV/2</span>; AC rms sets dielectric loss</td></tr>
+<tr><td>3</td><td>Control handle</td><td>Charge control switches on v<sub>Cr</sub> thresholds: near first-order plant and a power limit</td></tr>
+<tr><td>4</td><td>Fault warning</td><td>Current reversal before turn-off means capacitive mode</td></tr>
+<tr><td>5</td><td>Start-up</td><td>Each switching moves the arc centre; the orbit radius can grow by that jump every half-cycle</td></tr>
+</tbody></table>
+<div class="key">Deep dives: <a href="#vcr-calc">Calculating Vcr</a> · <a href="#state-plane">State-plane method</a> · <a href="#mind-map">Mind map</a> · <a href="#video">Video</a></div>
+<h2>Three ways to calculate it</h2>
+<h3>Charge balance (quick)</h3>
+<p><span class="fx">ΔV = I<sub>in</sub>/(f<sub>s</sub>C<sub>r</sub>)</span>. Exact between switching edges in steady state.</p>
+<h3>FHA (sizing)</h3>
+<p><span class="fx">I<sub>oe</sub> = πI<sub>o</sub>/(2n)</span>, <span class="fx">I<sub>Lm</sub> = (4/π)nV<sub>o</sub>/(ωL<sub>m</sub>)</span>, <span class="fx">I<sub>Lr</sub> = √(I<sub>oe</sub>² + I<sub>Lm</sub>²)</span>, <span class="fx">V̂<sub>ac</sub> = I<sub>Lr</sub>/(ωC<sub>r</sub>)</span>.</p>
+<h3>State plane (exact, transients)</h3>
+<p>While an SR conducts, (v<sub>Cr</sub>, Z<sub>0</sub>i<sub>Lr</sub>) moves on a circle centred at v<sub>ab</sub> − (±nV<sub>o</sub>). <span class="fx">V<sub>pk</sub> = V<sub>c</sub> + r</span>.</p>
+<div class="key">Watch all five live in the <b>LLC Vcr Lab</b> and the <b>Why Vcr matters</b> video; see <a href="#tools">Tools and media</a>.</div>
+</section>
+
+
+<section data-page="study-map" hidden>
+<h1>Study map: the Vcr session</h1>
+<p class="lede">Every question from the study session, in the order it was asked, linked to where the answer now lives. Use it as a revision path or as the agenda for a technical sharing.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Question</th><th>Answer</th><th>Where</th></tr></thead><tbody>
+<tr><td>1</td><td>Why does Vcr matter in an LLC?</td><td>Five roles: power meter, C<sub>r</sub> stress, control handle, fault warning, start-up</td><td><a href="#vcr">Why Vcr matters</a></td></tr>
+<tr><td>2</td><td>Make an app so I can understand it</td><td>Live time-domain simulator with state plane, waveforms and eight experiments</td><td><a href="lab/">LLC Vcr Lab</a></td></tr>
+<tr><td>3</td><td>Give me schematics</td><td>Live half-bridge and full-bridge schematic: conducting switches, body diodes and SRs light up; +⅛-cycle stepping</td><td><a href="lab/">LLC Vcr Lab</a> (schematic panel)</td></tr>
+<tr><td>4</td><td>Add the voltage across L<sub>r</sub></td><td>v<sub>Lr</sub> = L<sub>r</sub>·di/dt on the schematic and the time traces</td><td><a href="lab/">LLC Vcr Lab</a> (traces and schematic)</td></tr>
+<tr><td>5</td><td>Teach me how to calculate Vcr</td><td>DC bias, charge balance, FHA, state plane; worked numbers against the simulation</td><td><a href="#vcr-calc">Calculating Vcr</a></td></tr>
+<tr><td>6</td><td>Make a mind map of the calculation</td><td>One-page map of the four methods and the design checks</td><td><a href="#mind-map">Vcr mind map</a></td></tr>
+<tr><td>7</td><td>Explain the state-plane method, including transients</td><td>Why arcs are circles, centres, exact peak by chaining arcs, cold-start spiral, soft-start, charge control</td><td><a href="#state-plane">State-plane method</a></td></tr>
+<tr><td>8</td><td>Summarize why Vcr matters</td><td>The five-point summary</td><td><a href="#vcr">Why Vcr matters</a></td></tr>
+<tr><td>9</td><td>Make a video on why Vcr matters</td><td>85 s, 1080p explainer built from simulation output</td><td><a href="#video">Video</a></td></tr>
+<tr><td>10</td><td>Create a knowledge graph of the LLC</td><td>46 concepts, about 80 cause-and-effect links, four guided paths</td><td><a href="graph/">LLC knowledge graph</a></td></tr>
+<tr><td>11</td><td>Create an intranet knowledge base</td><td>This site: fundamentals, design procedure, formulas, troubleshooting, glossary</td><td><a href="#home">Home</a></td></tr>
+</tbody></table></div>
+<h2>Suggested 45-minute sharing agenda</h2>
+<ol><li>Play the <a href="#video">video</a> (2 min).</li><li>Open the Vcr Lab and run experiments 1, 2 and 4 live, stepping the schematic with +⅛ cycle (10 min).</li><li>Walk through <a href="#vcr-calc">Calculating Vcr</a> with the <a href="#mind-map">mind map</a> on screen (10 min).</li><li>The <a href="#state-plane">state-plane</a> cold-start spiral and why soft-start works (10 min).</li><li>The <a href="#design">design procedure</a>'s hold-up trap (8 min).</li><li>Q&amp;A from the <a href="#troubleshooting">troubleshooting playbooks</a> (5 min).</li></ol>
+</section>
+
+<section data-page="vcr-calc" hidden>
+<h1>Calculating Vcr</h1>
+<p class="lede">Four methods, from rough to exact. Each is worked with the Vcr Lab's default tank and checked against its simulation: half-bridge, V<sub>in</sub> 390 V, V<sub>o</sub> 12.2 V, 298 W, n 16, L<sub>r</sub> 60 µH, C<sub>r</sub> 22 nF, L<sub>m</sub> 300 µH, f<sub>s</sub> ≈ f<sub>r</sub> = 138 kHz, Z<sub>0</sub> = 52.2 Ω.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Method</th><th>Gives</th><th>Calculated</th><th class="n">Simulated</th></tr></thead><tbody>
+<tr><td>1 · DC bias</td><td>Centre of the swing</td><td>V<sub>in</sub>/2 = 195 V</td><td class="n">195 V</td></tr>
+<tr><td>2 · Charge balance</td><td>Swing between switching edges</td><td>252 V</td><td class="n">261 V</td></tr>
+<tr><td>3 · FHA</td><td>True peak (sizing)</td><td>330 V peak, 60 V min</td><td class="n">336 / 54 V</td></tr>
+<tr><td>4 · State plane</td><td>Exact peak, transients</td><td>339 V</td><td class="n">336 V</td></tr>
+</tbody></table></div>
+<h2>1 · DC bias</h2>
+<p>C<sub>r</sub> blocks DC, so its average equals the average of v<sub>ab</sub>: <span class="fx">V<sub>in</sub>/2</span> in a half-bridge, 0 V in a full-bridge, and V<sub>in</sub>/2 on each cap of a split-C<sub>r</sub> half-bridge.</p>
+<h2>2 · Charge balance</h2>
+<p>While the high side conducts, every coulomb from V<sub>in</sub> flows through C<sub>r</sub>: <span class="fx">ΔV<sub>edge</sub> = Q<sub>in</sub>/C<sub>r</sub></span>. Half-bridge <span class="fx">ΔV = I<sub>in</sub>/(f<sub>s</sub>C<sub>r</sub>)</span>; full-bridge ÷2.</p>
+<p>Worked: I<sub>in</sub> = 298/390 = 0.764 A; ΔV = 0.764 / (138 kHz × 22 nF) = <b>252 V</b>. The simulation's 261 V includes dead-time current. Rearranged, <span class="fx">P<sub>in</sub> = V<sub>in</sub>C<sub>r</sub>f<sub>s</sub>ΔV</span>: the basis of charge control.</p>
+<h2>3 · FHA peak</h2>
+<ol class="steps">
+<li>Reflected load current (fundamental): <span class="fx">I<sub>oe,pk</sub> = (π/2)·I<sub>o</sub>/n = 2.40 A</span></li>
+<li>Magnetizing current (fundamental): <span class="fx">I<sub>Lm,pk</sub> = (4/π)·nV<sub>o</sub>/(2πf<sub>s</sub>L<sub>m</sub>) = 0.96 A</span></li>
+<li>Quadrature sum: <span class="fx">I<sub>Lr,pk</sub> = √(2.40² + 0.96²) = 2.58 A</span> (simulated 2.69 A)</li>
+<li>Reactance: <span class="fx">V̂<sub>ac</sub> = I<sub>Lr,pk</sub>/(2πf<sub>s</sub>C<sub>r</sub>) = 135 V</span>, so V<sub>pk</sub> = 195 + 135 = <b>330 V</b>, V<sub>min</sub> = 60 V</li>
+</ol>
+<p>FHA reads slightly low because real i<sub>Lm</sub> is a triangle (peak 1.18 A), not a sine.</p>
+<h2>4 · State plane (exact)</h2>
+<p>At Q1 turn-on: v<sub>0</sub> = 195 − 261/2 = 64.5 V and Z<sub>0</sub>i<sub>0</sub> = 52.2 × (−1.18) = −61.6 V. Around centre 195 V: <span class="fx">r = √(130.5² + 61.6²) = 144 V</span>, so V<sub>pk</sub> = <b>339 V</b>. See the <a href="#state-plane">state-plane method</a> for the full procedure.</p>
+<h2>Design checks</h2>
+<ul><li>Evaluate at the worst corner: minimum V<sub>in</sub>, maximum load, OCP threshold.</li><li>Add start-up and transient margin; the orbit radius can be several times the steady-state value.</li><li>Check AC rating: <span class="fx">V<sub>Cr,rms(ac)</sub> = I<sub>Lr,rms</sub>/(2πf<sub>s</sub>C<sub>r</sub>)</span> against the capacitor's derating with frequency.</li><li>Cross-check the methods: charge balance to sanity-check, FHA to size, state plane or simulation for the real peak.</li></ul>
+<p>Try it: in the <a href="lab/">Vcr Lab</a>, set R<sub>L</sub> to 0.25 Ω and recalculate. Both predictions roughly double, and the readouts follow.</p>
+</section>
+
+<section data-page="state-plane" hidden>
+<h1>The state-plane method</h1>
+<p class="lede">The exact way to find V<sub>Cr</sub> peaks, and the only hand method that handles transients: start-up, load steps and faults.</p>
+<h2>1 · Why the trajectories are circles</h2>
+<p>While an SR conducts, L<sub>m</sub> is clamped to ±nV<sub>o</sub>, and the tank reduces to L<sub>r</sub>–C<sub>r</sub> driven by a constant <span class="fx">V<sub>c</sub> = v<sub>ab</sub> − s·nV<sub>o</sub></span>. Differentiating gives <span class="fx">d/dt[(v−V<sub>c</sub>)² + Z<sub>0</sub>²i²] = 2i(v−V<sub>c</sub>)(1/C<sub>r</sub> − Z<sub>0</sub>²/L<sub>r</sub>) = 0</span>.</p>
+<ul><li>The point moves on a circle centred at (V<sub>c</sub>, 0), clockwise at ω<sub>0</sub> = 1/√(L<sub>r</sub>C<sub>r</sub>).</li><li>The radius is set by the starting point: <span class="fx">r = √((v<sub>0</sub>−V<sub>c</sub>)² + (Z<sub>0</sub>i<sub>0</sub>)²)</span>.</li><li>r is tank energy as a voltage: ½C<sub>r</sub>r² = ½C<sub>r</sub>(v−V<sub>c</sub>)² + ½L<sub>r</sub>i².</li><li>With the rectifier off, L<sub>m</sub> joins in: the centre is v<sub>ab</sub>, motion slows to 1/√((L<sub>r</sub>+L<sub>m</sub>)C<sub>r</sub>), and the curve flattens into an ellipse.</li></ul>
+<h2>2 · Where the centres are (half-bridge)</h2>
+<table><thead><tr><th>Interval</th><th>Centre V<sub>c</sub></th></tr></thead><tbody><tr><td>Q1 on, SR1 conducting</td><td>V<sub>in</sub> − nV<sub>o</sub></td></tr><tr><td>Q2 on, SR2 conducting</td><td>nV<sub>o</sub></td></tr><tr><td>Rectifier off</td><td>v<sub>ab</sub> (ellipse)</td></tr></tbody></table>
+<p>At M = 1 both centres coincide at V<sub>in</sub>/2, which is why steady state at f<sub>r</sub> is a single circle.</p>
+<h2>3 · Exact peak: chain the arcs</h2>
+<ol class="steps"><li>Get the state at a known instant. At f<sub>r</sub>: v<sub>0</sub> = V<sub>in</sub>/2 − ΔV<sub>edge</sub>/2 and i<sub>0</sub> = −I<sub>Lm,pk</sub> = −nV<sub>o</sub>/(4L<sub>m</sub>f<sub>s</sub>).</li><li>Compute the radius about the present centre.</li><li>Rotate until the interval ends: a switching event, or the rectifier current reaching zero.</li><li>The point stays put; switch to the new centre and recompute r. Repeat until i = 0 on the right: <span class="fx">V<sub>pk</sub> = V<sub>c</sub> + r</span>.</li></ol>
+<div class="key">Closed form of one arc: <span class="fx">v(t) = V<sub>c</sub> + (v<sub>0</sub>−V<sub>c</sub>)cos ω<sub>0</sub>t + Z<sub>0</sub>i<sub>0</sub> sin ω<sub>0</sub>t</span> and <span class="fx">Z<sub>0</sub>i(t) = Z<sub>0</sub>i<sub>0</sub> cos ω<sub>0</sub>t − (v<sub>0</sub>−V<sub>c</sub>) sin ω<sub>0</sub>t</span>. Enough for a spreadsheet.</div>
+<h2>4 · Transients</h2>
+<p><b>Rule:</b> each switching event moves the centre while the point stays put, so <span class="fx">r<sub>new</sub> ≤ r<sub>old</sub> + |ΔV<sub>c</sub>|</span>. A centre jump can grow the orbit by at most its own size.</p>
+<div class="fig" style="min-height:0;aspect-ratio:680/500;max-width:760px;margin:16px 0"><svg viewBox="0 0 680 500" role="img" aria-label="Cold-start spiral versus steady-state circle in the state plane">
+<line x1="60" y1="300" x2="620" y2="300" stroke="var(--mute)" stroke-width="1"/>
+<path d="M262 300 A78 78 0 0 1 418 300" fill="none" stroke="#e8251a" stroke-width="2.5"/>
+<path d="M418 300 A156 156 0 0 1 106 300" fill="none" stroke="#e8251a" stroke-width="2.5"/>
+<path d="M106 300 A234 234 0 0 1 574 300" fill="none" stroke="#e8251a" stroke-width="2.5"/>
+<circle cx="301" cy="300" r="29" fill="none" stroke="var(--ink)" stroke-width="3"/>
+<circle cx="262" cy="300" r="4" fill="var(--ink)"/><circle cx="340" cy="300" r="4" fill="var(--ink)"/>
+<text x="250" y="320" font-size="13" fill="var(--mute)" text-anchor="end">0 V</text><text x="352" y="320" font-size="13" fill="var(--mute)">390 V</text><text x="610" y="320" font-size="13" fill="var(--mute)" text-anchor="end">v_Cr →</text>
+<text x="340" y="52" font-size="13" fill="var(--ink)" text-anchor="middle">③ Q1 on again, centre 390 V: r = 1170 V → 22 A</text>
+<text x="340" y="205" font-size="13" fill="var(--ink)" text-anchor="middle">① Q1 on, centre V_in: r = 390 V → 7.5 A</text>
+<text x="262" y="372" font-size="13" fill="var(--ink)" text-anchor="middle">Steady state: centre V_in/2,</text><text x="262" y="390" font-size="13" fill="var(--ink)" text-anchor="middle">r = 144 V → 2.7 A</text>
+<text x="262" y="480" font-size="13" fill="var(--ink)" text-anchor="middle">② Q2 on, centre 0 V: r = 780 V → 15 A</text></svg></div>
+<h3>Cold start (C<sub>r</sub> = 0 V, C<sub>o</sub> empty, f<sub>s</sub> = f<sub>r</sub>)</h3>
+<p>Centres alternate between V<sub>in</sub> and 0 V, and each half-cycle sweeps a half circle. The radius grows 390 → 780 → 1170 V (7.5 → 15 → 22 A). In general it grows by <span class="fx">|V<sub>in</sub> − 2nV<sub>o</sub>| = (1 − M)·V<sub>in</sub></span> per half-cycle. The simulation's per-cycle peaks were 14.5 → 26 → 33 A, slightly lower because V<sub>o</sub> starts rising at once.</p>
+<h3>Pre-charge alone</h3><p>Starting at (195, 0) halves the first radius. After that the centres are still V<sub>in</sub> apart and pumping continues, so the peak barely changes (about 35 A either way in the model).</p>
+<h3>Soft-start</h3><p>At 2.5·f<sub>r</sub> each interval sweeps only about 72°. The centre swaps before the point can line up with both centres, so the radius gain per switching stays small. Model peak: about 7 A, or about 5 A with pre-charge as well.</p>
+<h3>Charge control</h3><p>Switching at v<sub>Cr</sub> thresholds caps the orbit's horizontal reach directly. Model peak from a cold C<sub>r</sub> without soft-start: about 12 A, with no hard switching.</p>
+<h3>Capacitive mode</h3><p>If the switch turns off with the point already below the axis (i<sub>Lr</sub> &lt; 0), the arc has passed i = 0: hard turn-on into a body diode.</p>
+<h2>5 · Practical recipe</h2>
+<ol><li>Steady-state peak: chain the arcs at the worst operating point.</li><li>Start-up peak: begin from real initial conditions and the soft-start profile; chain 5–20 cycles.</li><li>Size C<sub>r</sub> and the FETs for the larger of the two.</li><li>Sanity check: ½C<sub>r</sub>r² never jumps; it only grows through centre moves.</li></ol>
+<p>Watch it live in the <a href="lab/">Vcr Lab</a>, experiments 4, 5 and 7.</p>
+</section>
+
+<section data-page="mind-map" hidden>
+<h1>Vcr calculation mind map</h1>
+<p class="lede">Read it clockwise from the top left, from rough to exact. Click a box to open its section.</p>
+<div style="max-width:820px"><svg viewBox="0 0 680 610" role="img" aria-label="Mind map of the four Vcr calculation methods and design checks" style="width:100%;height:auto;display:block">
+<g stroke="var(--mute)" stroke-width="1.2"><line x1="300" y1="248" x2="200" y2="140"/><line x1="380" y1="248" x2="480" y2="140"/><line x1="300" y1="304" x2="200" y2="380"/><line x1="380" y1="304" x2="480" y2="380"/><line x1="340" y1="304" x2="340" y2="530"/></g>
+<a href="#vcr"><rect x="255" y="248" width="170" height="56" rx="8" fill="var(--ink)"/><text x="340" y="272" text-anchor="middle" font-size="15" font-weight="700" fill="var(--panel)">Vcr calculation</text><text x="340" y="292" text-anchor="middle" font-size="12" fill="var(--panel)">V_pk = DC + ac peak</text></a>
+<a href="#vcr-calc"><rect x="40" y="40" width="230" height="100" rx="8" fill="var(--soft)" stroke="var(--line)"/><text x="56" y="64" font-size="15" font-weight="700" fill="var(--ink)">1 · DC bias (centre)</text><text x="56" y="86" font-size="13" fill="var(--ink)">Half-bridge: V_in / 2</text><text x="56" y="104" font-size="13" fill="var(--ink)">Full-bridge: 0 V</text><text x="56" y="122" font-size="13" fill="var(--mute)">Example: 390/2 = 195 V</text></a>
+<a href="#vcr-calc"><rect x="410" y="40" width="230" height="100" rx="8" fill="var(--soft)" stroke="var(--line)"/><text x="426" y="64" font-size="15" font-weight="700" fill="var(--ink)">2 · Charge balance (quick)</text><text x="426" y="86" font-size="13" fill="var(--ink)">ΔV_edge = Q_in / C_r</text><text x="426" y="104" font-size="13" fill="var(--ink)">HB: I_in/(f_s·C_r) · FB: ÷ 2</text><text x="426" y="122" font-size="13" fill="var(--mute)">Example: 252 V (sim 261)</text></a>
+<a href="#vcr-calc"><rect x="40" y="380" width="230" height="118" rx="8" fill="var(--soft)" stroke="var(--line)"/><text x="56" y="404" font-size="15" font-weight="700" fill="var(--ink)">3 · FHA peak (sizing)</text><text x="56" y="426" font-size="13" fill="var(--ink)">I_oe = π·I_o/(2n) = 2.40 A</text><text x="56" y="444" font-size="13" fill="var(--ink)">I_Lm = (4/π)·nV_o/(ωL_m) = 0.96 A</text><text x="56" y="462" font-size="13" fill="var(--ink)">I_Lr = √(I_oe² + I_Lm²) = 2.58 A</text><text x="56" y="480" font-size="13" fill="var(--mute)">V̂_ac = I_Lr/(ωC_r) = 135 V</text></a>
+<a href="#state-plane"><rect x="410" y="380" width="230" height="118" rx="8" fill="var(--soft)" stroke="var(--line)"/><text x="426" y="404" font-size="15" font-weight="700" fill="var(--ink)">4 · State plane (exact)</text><text x="426" y="426" font-size="13" fill="var(--ink)">Centre = v_ab − (±nV_o)</text><text x="426" y="444" font-size="13" fill="var(--ink)">r² = Δv_Cr² + (Z₀·i_Lr)²</text><text x="426" y="462" font-size="13" fill="var(--ink)">V_pk = centre + r</text><text x="426" y="480" font-size="13" fill="var(--mute)">Example: 339 V (sim 336)</text></a>
+<a href="#design"><rect x="170" y="530" width="340" height="56" rx="8" fill="var(--panel)" stroke="#e8251a" stroke-width="2"/><text x="340" y="553" text-anchor="middle" font-size="15" font-weight="700" fill="#e8251a">Design checks</text><text x="340" y="573" text-anchor="middle" font-size="12" fill="var(--ink)">Worst case · start-up margin · AC rms rating</text></a>
+</svg></div>
+</section>
+
+<section data-page="video" hidden>
+<h1>Video: why Vcr matters</h1>
+<p class="lede">85 seconds, 1080p, no narration. Every orbit, waveform and number is real output from the same model as the Vcr Lab.</p>
+<video controls preload="metadata" playsinline poster="poster.jpg" style="width:100%;border-radius:10px;background:#000;display:block" src="why-vcr-matters.mp4">Your browser can't play this video. The file is why-vcr-matters.mp4.</video>
+<h2>Chapters</h2>
+<table><thead><tr><th class="n">Time</th><th>Scene</th></tr></thead><tbody>
+<tr><td class="n">0:00</td><td>Title</td></tr><tr><td class="n">0:05</td><td>The whole tank in two numbers</td></tr><tr><td class="n">0:17</td><td>1 · It measures power (load ramp, ΔV tracks Q<sub>in</sub>/C<sub>r</sub>)</td></tr><tr><td class="n">0:30</td><td>2 · It sets the stress on C<sub>r</sub> (280 → 468 V peak)</td></tr><tr><td class="n">0:39</td><td>3 · It's a better control handle (charge-control step 200 → 380 V)</td></tr><tr><td class="n">0:50</td><td>4 · It warns you before faults (below resonance, hard turn-on)</td></tr><tr><td class="n">1:00</td><td>5 · It explains start-up (34.6 A cold vs 4.8 A soft)</td></tr><tr><td class="n">1:17</td><td>Summary</td></tr></tbody></table>
+</section>
+
+
+<section data-page="design" hidden>
+<h1>Design procedure: 390 V → 12 V, 300 W half-bridge</h1>
+<p class="lede">A worked FHA design that shows the iteration real designs go through, including a first attempt that fails hold-up.</p>
+<h2>Specification</h2>
+<table><thead><tr><th>Item</th><th class="n">Value</th></tr></thead><tbody>
+<tr><td>V<sub>in</sub> nominal / min (hold-up) / max</td><td class="n">390 / 300 / 410 V</td></tr>
+<tr><td>V<sub>o</sub>, P<sub>o</sub> (design for 110 % load)</td><td class="n">12.2 V, 300 W (330 W)</td></tr>
+<tr><td>Topology, target f<sub>r</sub></td><td class="n">Half-bridge, ≈ 140 kHz</td></tr>
+</tbody></table>
+<ol class="steps">
+<li><b>Turns ratio.</b> Put nominal input at f<sub>r</sub>: <span class="fx">n = V<sub>in,nom</sub>/(2V<sub>o</sub>) = 390/24.4 ≈ 16</span>.</li>
+<li><b>Gain range.</b> <span class="fx">M<sub>max</sub> = 2nV<sub>o</sub>/V<sub>in,min</sub> = 1.30</span> and <span class="fx">M<sub>min</sub> = 2nV<sub>o</sub>/V<sub>in,max</sub> = 0.95</span>. Target a peak gain ≥ 1.43 (10 % margin) at 110 % load.</li>
+<li><b>Reflected load.</b> R<sub>L</sub> = 12.2²/330 = 0.45 Ω, so <span class="fx">R<sub>ac</sub> = 8n²R<sub>L</sub>/π² = 93.6 Ω</span> at 110 % load (102.7 Ω at 300 W).</li>
+<li><b>First attempt fails.</b> L<sub>n</sub> = 5 and Q = 0.51 (L<sub>r</sub> 60 µH, C<sub>r</sub> 22 nF, L<sub>m</sub> 300 µH) peaks at M = <b style="color:var(--red)">1.19</b>, below 1.30. This tank can't hold V<sub>o</sub> up at 300 V input. It works at nominal, which is why it can pass a quick bench test and still fail hold-up.</li>
+<li><b>Choose L<sub>n</sub> and Q together.</b> For each L<sub>n</sub>, find the largest Q (quoted at 300 W) whose 110 % load curve still peaks at 1.43:
+<div class="scroll"><table><thead><tr><th>L<sub>n</sub></th><th class="n">Q<sub>max</sub> (300 W)</th><th class="n">L<sub>r</sub></th><th class="n">C<sub>r</sub></th><th class="n">L<sub>m</sub></th><th class="n">I<sub>Lm,pk</sub></th></tr></thead><tbody>
+<tr><td>3</td><td class="n">0.485</td><td class="n">57 µH</td><td class="n">23 nF</td><td class="n">172 µH</td><td class="n">2.05 A</td></tr>
+<tr><td>3.5</td><td class="n">0.437</td><td class="n">52 µH</td><td class="n">26 nF</td><td class="n">180 µH</td><td class="n">1.95 A</td></tr>
+<tr><td><b>4</b></td><td class="n"><b>0.401</b></td><td class="n"><b>47 µH</b></td><td class="n"><b>28 nF</b></td><td class="n"><b>189 µH</b></td><td class="n"><b>1.86 A</b></td></tr>
+<tr><td>5</td><td class="n">0.349</td><td class="n">41 µH</td><td class="n">32 nF</td><td class="n">206 µH</td><td class="n">1.71 A</td></tr>
+</tbody></table></div>
+Lower L<sub>n</sub> allows a higher Q but costs magnetizing (circulating) current. <b>L<sub>n</sub> = 4</b> balances the two.</li>
+<li><b>Pick real values.</b> L<sub>r</sub> = 47 µH, C<sub>r</sub> = 27 nF (E12), L<sub>m</sub> = 190 µH, giving <span class="fx">f<sub>r</sub> = 141.3 kHz</span>, Z<sub>0</sub> = 41.7 Ω, L<sub>n</sub> = 4.04, Q = 0.41 (300 W) / 0.45 (330 W). Peak gain at 330 W = <b>1.41</b>: an 8 % margin over 1.30 after rounding to standard values. That's slightly under the 10 % target; accept it, or trim L<sub>r</sub> toward 45 µH.</li>
+<li><b>Frequency range.</b> Nominal: 141 kHz. Hold-up at 300 V and 330 W: f<sub>n</sub> = 0.65, so <b>91 kHz</b>, still above the peak (inductive). f<sub>m</sub> = 63 kHz. Set the controller f<sub>min</sub> clamp just above the 330 W peak-gain frequency.</li>
+<li><b>Resonant-capacitor stress (FHA).</b>
+<div class="scroll"><table><thead><tr><th>Corner</th><th class="n">f<sub>s</sub></th><th class="n">I<sub>Lr</sub> pk / rms</th><th class="n">V<sub>Cr</sub> pk</th><th class="n">V<sub>Cr,ac</sub> rms</th></tr></thead><tbody>
+<tr><td>390 V, 300 W</td><td class="n">141 kHz</td><td class="n">2.83 / 2.00 A</td><td class="n">313 V</td><td class="n">84 V</td></tr>
+<tr><td>300 V, 330 W</td><td class="n">91 kHz</td><td class="n">3.50 / 2.48 A</td><td class="n">376 V</td><td class="n">160 V</td></tr>
+</tbody></table></div>
+Rate C<sub>r</sub> for the hold-up corner plus start-up transient margin, and check the AC rms against the capacitor's derating curve at frequency.</li>
+<li><b>ZVS budget.</b> I<sub>Lm,pk</sub> = 1.82 A at nominal. With t<sub>d</sub> = 150 ns that moves 273 nC, so it supports Q<sub>oss</sub> up to about 136 nC per FET. Pick the primary FETs and the dead time against their real Q<sub>oss</sub>(390 V).</li>
+<li><b>Verify in the time domain.</b> Simulate start-up (with your soft-start profile), hold-up, a load step and an overload. Check peak i<sub>Lr</sub>, V<sub>Cr</sub>, SR reverse current and ZVS at every edge. Then confirm on the bench.</li>
+</ol>
+<div class="warn"><b>Common trap:</b> designing L<sub>n</sub> and Q at nominal load and nominal line. The hold-up corner (min V<sub>in</sub>, max load) sets the tank; nominal only sets n.</div>
+</section>
+
+<section data-page="formulas" hidden>
+<h1>Formula sheet</h1>
+<p class="lede">Half-bridge unless marked. FB: replace 2nV<sub>o</sub> with nV<sub>o</sub>, C<sub>r</sub> DC bias is 0 and ΔV<sub>Cr</sub> per watt halves.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Quantity</th><th>Formula</th><th>Note</th></tr></thead><tbody>
+<tr><td>Series resonance</td><td><span class="fx">f<sub>r</sub> = 1/(2π√(L<sub>r</sub>C<sub>r</sub>))</span></td><td>M = 1 here</td></tr>
+<tr><td>Second resonance</td><td><span class="fx">f<sub>m</sub> = 1/(2π√((L<sub>r</sub>+L<sub>m</sub>)C<sub>r</sub>))</span></td><td>No-load lower bound</td></tr>
+<tr><td>Characteristic impedance</td><td><span class="fx">Z<sub>0</sub> = √(L<sub>r</sub>/C<sub>r</sub>)</span></td><td>Scales state plane</td></tr>
+<tr><td>Inductance ratio</td><td><span class="fx">L<sub>n</sub> = L<sub>m</sub>/L<sub>r</sub></span></td><td>Typ. 3–10</td></tr>
+<tr><td>Reflected load</td><td><span class="fx">R<sub>ac</sub> = 8n²R<sub>L</sub>/π²</span></td><td>FHA</td></tr>
+<tr><td>Quality factor</td><td><span class="fx">Q = Z<sub>0</sub>/R<sub>ac</sub></span></td><td>At max load</td></tr>
+<tr><td>Required gain</td><td><span class="fx">M = 2nV<sub>o</sub>/V<sub>in</sub></span></td><td>FB: nV<sub>o</sub>/V<sub>in</sub></td></tr>
+<tr><td>FHA gain</td><td><span class="fx">M = 1/√[(1+1/L<sub>n</sub>−1/(L<sub>n</sub>f<sub>n</sub>²))² + Q²(f<sub>n</sub>−1/f<sub>n</sub>)²]</span></td><td>f<sub>n</sub> = f<sub>s</sub>/f<sub>r</sub></td></tr>
+<tr><td>High-frequency gain limit</td><td><span class="fx">M<sub>∞</sub> = L<sub>n</sub>/(L<sub>n</sub>+1)</span></td><td>Light-load floor</td></tr>
+<tr><td>Magnetizing current</td><td><span class="fx">I<sub>Lm,pk</sub> = nV<sub>o</sub>/(4L<sub>m</sub>f<sub>s</sub>)</span></td><td>Triangle, near f<sub>r</sub></td></tr>
+<tr><td>Reflected load current</td><td><span class="fx">I<sub>oe,pk</sub> = πI<sub>o</sub>/(2n)</span></td><td>Fundamental</td></tr>
+<tr><td>Resonant current</td><td><span class="fx">I<sub>Lr,pk</sub> ≈ √(I<sub>oe</sub>² + I<sub>Lm</sub>²)</span></td><td>FHA</td></tr>
+<tr><td>ZVS budget</td><td><span class="fx">I<sub>Lm,pk</sub>·t<sub>d</sub> ≳ 2Q<sub>oss</sub>(V<sub>in</sub>)</span></td><td>HB</td></tr>
+<tr><td>C<sub>r</sub> DC bias</td><td><span class="fx">V<sub>in</sub>/2</span></td><td>FB: 0</td></tr>
+<tr><td>C<sub>r</sub> swing (edges)</td><td><span class="fx">ΔV = I<sub>in</sub>/(f<sub>s</sub>C<sub>r</sub>)</span></td><td>FB: ÷2</td></tr>
+<tr><td>C<sub>r</sub> AC peak</td><td><span class="fx">V̂<sub>ac</sub> = I<sub>Lr,pk</sub>/(2πf<sub>s</sub>C<sub>r</sub>)</span></td><td>FHA</td></tr>
+<tr><td>State-plane arc</td><td><span class="fx">(v<sub>Cr</sub>−V<sub>c</sub>)² + (Z<sub>0</sub>i<sub>Lr</sub>)² = r²</span></td><td>V<sub>c</sub> = v<sub>ab</sub> − (±nV<sub>o</sub>)</td></tr>
+<tr><td>Cold-start radius growth</td><td><span class="fx">Δr ≈ (1 − M)·V<sub>in</sub> per half-cycle</span></td><td>At f<sub>s</sub> = f<sub>r</sub></td></tr>
+<tr><td>SR current</td><td><span class="fx">i<sub>sec</sub> = n·|i<sub>Lr</sub> − i<sub>Lm</sub>|</span></td><td>Centre-tapped</td></tr>
+</tbody></table></div>
+</section>
+
+<section data-page="troubleshooting" hidden>
+<h1>Troubleshooting playbooks</h1>
+<p class="lede">Field-oriented checklists. Each playbook gives the symptom, likely causes in order of probability, what to measure and the usual fixes.</p>
+
+<div class="pb"><h3>SR FETs fail at no-load or light-load start-up</h3>
+<p><span class="tag">Symptom</span>SR short or avalanche damage during the first milliseconds of power-up, often only at no load.</p>
+<p><b>Likely causes:</b> (1) SR gate on while secondary current has reversed, because start-up current is far from steady state and the SR controller's timing assumptions fail. (2) Start-up inrush: empty C<sub>o</sub> plus too low a starting f<sub>s</sub> pumps the tank. (3) Asymmetric first pulses from a cold C<sub>r</sub> (half-bridge). (4) SR V<sub>ds</sub> ringing exceeding the rating during hard commutation.</p>
+<p><b>Measure:</b> SR V<sub>gs</sub> and V<sub>ds</sub> with the secondary current (Rogowski) for the first 50 cycles; primary i<sub>Lr</sub>; v<sub>Cr</sub>; the controller's soft-start frequency profile and SR enable timing.</p>
+<p><b>Real case:</b> see , Case 1.</p>
+<p><b>Fix:</b> keep the SRs off (body-diode conduction) until V<sub>o</sub> or the tank has settled; start at 2–3× f<sub>r</sub>; pre-charge C<sub>r</sub>; check the SR minimum on-time and turn-off threshold; add V<sub>ds</sub> margin or snubbing.</p></div>
+
+<div class="pb"><h3>Hard switching or shoot-through at low line or overload</h3>
+<p><span class="tag">Symptom</span>Primary FET heating or failure in hold-up, brown-out or overload tests; large current spikes at turn-on.</p>
+<p><b>Likely causes:</b> operation below the peak-gain frequency (capacitive mode); f<sub>min</sub> clamp set too low; peak gain insufficient for the hold-up corner, so the loop drives f<sub>s</sub> down past the peak.</p>
+<p><b>Measure:</b> the sign of i<sub>Lr</sub> at each turn-off; f<sub>s</sub> during hold-up; body-diode reverse-recovery current spikes.</p>
+<p><b>Fix:</b> raise f<sub>min</sub>; enable capacitive-mode protection; redesign L<sub>n</sub> and Q for the real hold-up corner (see step 4 of the <a href="#design">design procedure</a>).</p></div>
+
+<div class="pb"><h3>Loss of ZVS at light load</h3>
+<p><span class="tag">Symptom</span>Efficiency falls off faster than expected below about 20 % load; switch-node shows partial swings.</p>
+<p><b>Likely causes:</b> f<sub>s</sub> rises at light load, shrinking I<sub>Lm,pk</sub>; dead time too short or too long for the actual Q<sub>oss</sub>; L<sub>m</sub> higher than designed (core gap tolerance).</p>
+<p><b>Measure:</b> switch-node V<sub>ds</sub> transition with i<sub>Lr</sub> at turn-on; actual L<sub>m</sub> on an LCR meter.</p>
+<p><b>Fix:</b> burst mode below a load threshold; adaptive dead time; tighten L<sub>m</sub> tolerance.</p></div>
+
+<div class="pb"><h3>Output overshoot at start-up</h3>
+<p><span class="tag">Symptom</span>V<sub>o</sub> overshoots by tens of percent on the first power-up.</p>
+<p><b>Likely causes:</b> energy stored in a large tank orbit during start-up dumps into C<sub>o</sub>; soft-start too short; the loop saturated during soft-start.</p>
+<p><b>Fix:</b> longer frequency or ΔV<sub>Cr</sub> ramp; charge (V<sub>Cr</sub>) control; pre-bias the error amplifier.</p></div>
+
+<div class="pb"><h3>Regulation lost at light load or high line</h3>
+<p><span class="tag">Symptom</span>V<sub>o</sub> rises above set-point at no load even at maximum frequency.</p>
+<p><b>Likely causes:</b> the gain floor M<sub>∞</sub> = L<sub>n</sub>/(L<sub>n</sub>+1) sits above the required M<sub>min</sub>, and parasitic capacitance (transformer, SR C<sub>oss</sub>) adds extra gain at high f<sub>s</sub>.</p>
+<p><b>Fix:</b> burst mode; a lower L<sub>n</sub>; reduce winding capacitance.</p></div>
+
+<div class="pb"><h3>Simulation and bench disagree</h3>
+<p><span class="tag">Symptom</span>Undershoot, ringing, efficiency or ZVS behaviour differs from the model.</p>
+<p><b>Check in order:</b> (1) the device model's C<sub>oss</sub>(V) curve against measured Q<sub>oss</sub>: datasheet typicals, test fixtures and model versions often differ. (2) Real L<sub>r</sub>, L<sub>m</sub> and C<sub>r</sub> at operating frequency and temperature. (3) Layout and package inductance in the SR loop. (4) Probe bandwidth, skew and grounding. (5) Controller dead time and soft-start versus what was simulated.</p></div>
+</section>
+
+<section data-page="glossary" hidden>
+<h1>Glossary</h1>
+<dl class="gl">
+<dt>Burst mode</dt><dd>Switching in packets with idle gaps, to regulate and stay efficient at light load.</dd>
+<dt>Capacitive mode</dt><dd>Operation below the peak-gain frequency: current leads voltage, so ZVS is lost and body diodes recover hard.</dd>
+<dt>Charge control (HHC)</dt><dd>Control that switches on v<sub>Cr</sub> thresholds, commanding energy per cycle directly.</dd>
+<dt>Circulating current</dt><dd>Magnetizing current that flows without delivering power; the cost of ZVS.</dd>
+<dt>C<sub>oss</sub>, Q<sub>oss</sub></dt><dd>FET output capacitance and its charge from 0 V to V<sub>ds</sub>; Q<sub>oss</sub> sets the ZVS budget.</dd>
+<dt>Dead time (t<sub>d</sub>)</dt><dd>Interval with both bridge FETs off, during which the switch node swings.</dd>
+<dt>f<sub>r</sub>, f<sub>m</sub></dt><dd>Series resonance (L<sub>r</sub>–C<sub>r</sub>) and second resonance (L<sub>r</sub>+L<sub>m</sub>–C<sub>r</sub>).</dd>
+<dt>FHA</dt><dd>First-harmonic approximation: the sinusoidal model behind gain curves.</dd>
+<dt>Gain (M)</dt><dd>Voltage conversion ratio of the stage, normalised so M = 1 at f<sub>r</sub>.</dd>
+<dt>Hold-up</dt><dd>Time the PSU keeps V<sub>o</sub> after AC loss while the bulk capacitor discharges; sets V<sub>in,min</sub>.</dd>
+<dt>L<sub>n</sub></dt><dd>L<sub>m</sub>/L<sub>r</sub>; shapes the gain curve and magnetizing current.</dd>
+<dt>Q</dt><dd>Z<sub>0</sub>/R<sub>ac</sub>; load damping of the tank.</dd>
+<dt>R<sub>ac</sub></dt><dd>FHA-equivalent resistance of rectifier plus load seen at the primary.</dd>
+<dt>SR</dt><dd>Synchronous rectifier: a FET driven to act as a low-loss diode.</dd>
+<dt>Soft-start</dt><dd>A controlled start, usually at high f<sub>s</sub> sweeping down, to limit inrush and overshoot.</dd>
+<dt>State plane</dt><dd>Plot of v<sub>Cr</sub> against Z<sub>0</sub>i<sub>Lr</sub>; arcs are circles about v<sub>ab</sub> − (±nV<sub>o</sub>).</dd>
+<dt>Z<sub>0</sub></dt><dd>Characteristic impedance √(L<sub>r</sub>/C<sub>r</sub>).</dd>
+<dt>ZCS</dt><dd>Zero-current switching; SRs get it below f<sub>r</sub>.</dd>
+<dt>ZVS</dt><dd>Zero-voltage switching; primary FETs get it when tank current sweeps Q<sub>oss</sub> in the dead time.</dd>
+</dl>
+</section>
+
+<section data-page="tools" hidden>
+<h1>Tools and media</h1>
+<p class="lede">Interactive companions to this knowledge base.</p>
+<div class="grid">
+<a class="card" href="lab/"><b>LLC Vcr Lab</b><span>Live simulator: state plane, waveforms with v<sub>Lr</sub>, live half/full-bridge schematic, +⅛-cycle stepping, eight experiments</span></a>
+<a class="card" href="graph/"><b>LLC knowledge graph</b><span>46 concepts and their cause-and-effect links, with four guided learning paths</span></a>
+<a class="card" href="#video"><b>Why Vcr matters (video)</b><span>85 s, 1080p explainer built from simulation output, playable here</span></a>
+<a class="card" href="#mind-map"><b>Vcr mind map</b><span>The four calculation methods on one page</span></a>
+<a class="card" href="#study-map"><b>Study map</b><span>Every question from the Vcr session, linked to its answer</span></a>
+</div>
+<h2>Suggested study order</h2>
+<ol><li>Read <a href="#how-it-works">How an LLC works</a>, then run lab experiment 1.</li><li>Read <a href="#gain">Gain and FHA</a> and play with the gain instrument.</li><li>Follow the knowledge graph's <i>Gain design</i> path, then work through the <a href="#design">design procedure</a>.</li><li>Read <a href="#zvs">ZVS</a> and <a href="#vcr">Vcr</a>, then run lab experiments 4–7.</li><li>Keep <a href="#troubleshooting">Troubleshooting</a> open for field work.</li></ol>
+</section>
+</main>
+</div>
+<script>
+{
+const pages=[...document.querySelectorAll('main section')];
+const links=[...document.querySelectorAll('#idx a')];
+function show(){
+ const h=(location.hash||'#home').slice(1);
+ const id=pages.some(p=>p.dataset.page===h)?h:'home';
+ pages.forEach(p=>p.hidden=p.dataset.page!==id);
+ links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
+ const act=links.find(a=>a.classList.contains('on'));if(act&&innerWidth<900)act.scrollIntoView({inline:'center',block:'nearest'});
+ if(id==='home')requestAnimationFrame(drawGain);
+}
+addEventListener('hashchange',()=>{show();scrollTo(0,0);});
+show();
+// search index: one entry per heading block
+const idx=[];
+pages.forEach(p=>{const title=p.querySelector('h1').textContent;let cur={page:p.dataset.page,title,head:title,el:p.querySelector('h1'),text:''};
+ const push=()=>{if(cur.text.trim())idx.push(cur);};
+ p.querySelectorAll('h1,h2,h3,p,li,td,dt,dd').forEach(el=>{if(/^H[23]$/.test(el.tagName)){push();cur={page:p.dataset.page,title,head:el.textContent,el,text:''};}else if(el.tagName!=='H1'&&!el.closest('li li')){cur.text+=' '+el.textContent;}});push();});
+const q=document.getElementById('q'),res=document.getElementById('res');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let hits=[];
+q.addEventListener('input',()=>{const s=q.value.trim().toLowerCase();if(s.length<2){res.classList.remove('on');return;}
+ const terms=s.split(/\s+/);
+ hits=idx.map(e=>{const t=(e.head+' '+e.text).toLowerCase();let sc=0;for(const w of terms){if(!t.includes(w))return null;sc+=(e.head.toLowerCase().includes(w)?5:0)+t.split(w).length;}return {e,sc};}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,8);
+ res.innerHTML=hits.length?hits.map((h,i)=>{const t=h.e.text.replace(/\s+/g,' ');const k=t.toLowerCase().indexOf(terms[0]);const sn=t.slice(Math.max(0,k-50),k+90);return `<button data-i="${i}"><b>${esc(h.e.head)}</b><small>${esc(h.e.title)} · …${esc(sn)}…</small></button>`;}).join(''):'<button disabled><small>No matches</small></button>';
+ res.classList.add('on');});
+res.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const h=hits[+b.dataset.i].e;res.classList.remove('on');q.value='';
+ if(location.hash!=='#'+h.page)location.hash=h.page;setTimeout(()=>h.el.scrollIntoView({behavior:'smooth',block:'start'}),60);});
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))res.classList.remove('on');});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelector('button[data-i]');if(b)b.click();}if(e.key==='Escape')res.classList.remove('on');});
+// gain instrument
+const g=document.getElementById('gsvg'),ln=document.getElementById('ln'),qq=document.getElementById('qq'),mm=document.getElementById('mm');
+const M=(f,Q,L)=>1/Math.sqrt((1+1/L-1/(L*f*f))**2+Q*Q*(f-1/f)**2);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v);
+function drawGain(){
+ const W=g.clientWidth,H=g.clientHeight;if(!W)return;
+ const L=+ln.value,Q=+qq.value,Mr=+mm.value;
+ document.getElementById('oln').textContent=L.toFixed(1);document.getElementById('oq').textContent=Q.toFixed(2);document.getElementById('om').textContent=Mr.toFixed(2);
+ const pl=46,pr=14,pt=14,pb=38,f0=0.3,f1=2.2,m1=2.2;
+ const X=f=>pl+(f-f0)/(f1-f0)*(W-pl-pr),Y=m=>pt+(1-Math.min(m,m1)/m1)*(H-pt-pb);
+ let s='';const ink='var(--ink)',mute='var(--mute)',grid='var(--grid)',red='#e8251a';
+ for(let f=0.4;f<=2.2001;f+=0.2){s+=`<line x1="${X(f)}" x2="${X(f)}" y1="${pt}" y2="${H-pb}" stroke="${grid}"/>`;if(W>480||Math.abs(f*5-Math.round(f*5))<1e-6&&Math.round(f*10)%4===0)s+=`<text x="${X(f)}" y="${H-pb+18}" font-size="12" fill="${mute}" text-anchor="middle">${f.toFixed(1)}</text>`;}
+ for(let m=0.5;m<=2.0001;m+=0.5){s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(m)}" y2="${Y(m)}" stroke="${grid}"/><text x="${pl-8}" y="${Y(m)+4}" font-size="12" fill="${mute}" text-anchor="end">${m.toFixed(1)}</text>`;}
+ s+=`<text x="${W-pr}" y="${H-6}" font-size="12" fill="${mute}" text-anchor="end">f<tspan font-size="9" dy="3">n</tspan><tspan dy="-3"> = f</tspan><tspan font-size="9" dy="3">s</tspan><tspan dy="-3">/f</tspan><tspan font-size="9" dy="3">r</tspan></text><text x="${pl+6}" y="${pt+14}" font-size="12" fill="${mute}">M</text>`;
+ const curve=(Qv)=>{let d='';for(let i=0;i<=240;i++){const f=f0+(f1-f0)*i/240;d+=(i?'L':'M')+X(f).toFixed(1)+','+Y(M(f,Qv,L)).toFixed(1);}return d;};
+ for(const Qv of [0.2,0.3,0.5,0.7,1.0])s+=`<path d="${curve(Qv)}" fill="none" stroke="${mute}" stroke-width="1.2" opacity=".55"/>`;
+ s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(Mr)}" y2="${Y(Mr)}" stroke="${ink}" stroke-dasharray="6 5"/>`;
+ s+=`<line x1="${X(1)}" x2="${X(1)}" y1="${pt}" y2="${H-pb}" stroke="${ink}" opacity=".35"/>`;
+ // peak & crossing
+ let pk=0,fp=1;for(let i=0;i<=1400;i++){const f=0.3+0.7*i/1400,v=M(f,Q,L);if(v>pk){pk=v;fp=f;}}
+ let fx=null;for(let i=0;i<=2000;i++){const f=fp+(1-fp)*i/2000;if(M(f,Q,L)>=Mr)fx=f;}
+ s+=`<rect x="${pl}" y="${pt}" width="${X(fp)-pl}" height="${H-pt-pb}" fill="${red}" opacity=".06"/>`;
+ s+=`<path d="${curve(Q)}" fill="none" stroke="${red}" stroke-width="3"/>`;
+ s+=`<circle cx="${X(fp)}" cy="${Y(pk)}" r="5" fill="${red}"/>`;
+ if(fx)s+=`<circle cx="${X(fx)}" cy="${Y(Mr)}" r="5" fill="${ink}"/>`;
+ s+=`<text x="${X(fp)-8}" y="${H-pb-8}" font-size="12" fill="${red}" text-anchor="end">capacitive</text><text x="${X(fp)+8}" y="${H-pb-8}" font-size="12" fill="${mute}">inductive</text>`;
+ g.innerHTML=s;
+ document.getElementById('gpk').textContent=pk.toFixed(2);document.getElementById('gpk').title='at f_n '+fp.toFixed(2);
+ const ok=pk>=Mr*1.1,meets=pk>=Mr;
+ document.getElementById('gmsg').innerHTML=fx?`M<sub>max</sub> reached at f<sub>n</sub> = <b>${fx.toFixed(2)}</b>. ${ok?'Margin ≥ 10 %.':'<b style="color:#e8251a">Margin under 10 %.</b>'}`:`<b style="color:#e8251a">Can't reach M<sub>max</sub> ${Mr.toFixed(2)}:</b> lower Q or L<sub>n</sub>.`;
+}
+document.getElementById('gpk').textContent='';
+[ln,qq,mm].forEach(i=>i.addEventListener('input',drawGain));
+const ro=new ResizeObserver(drawGain);ro.observe(g);
+drawGain();
+}
+</script></body></html>

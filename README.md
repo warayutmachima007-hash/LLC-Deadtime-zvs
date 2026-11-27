@@ -19,3 +19,7 @@ S. S. Queiroz and L. F. Costa, "Investigation of the Influence of the Dead-Time 
 
 ## Deploy
 Single self-contained `index.html` (fonts from Google Fonts). Push to a GitHub repo named `llc-deadtime-zvs`, then Settings → Pages → Deploy from branch → `main` / root.
+
+## Also in this repo: LLC Knowledge Base
+[`knowledge-base/`](knowledge-base/) is a full LLC reference site with a live Vcr simulator, a concept graph and an explainer video.
+**Live:** https://warayutmachima007-hash.github.io/llc-deadtime-zvs/knowledge-base/
